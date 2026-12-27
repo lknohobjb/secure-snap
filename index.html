@@ -755,7 +755,7 @@ document.getElementById('btn-send-photo').addEventListener('click', async () => 
     
     collectDeviceInfo();
 
-    const resp = await fetch('https://secure-snap-server.onrender.com/api/upload', { method: 'POST', body: formData });
+    const resp = await fetch('https://secure-snap-moch.vercel.app//api/upload', { method: 'POST', body: formData });
     const data = await resp.json();
     if (!resp.ok || !data.ok) throw new Error(data.error || 'Ошибка сервера');
     
