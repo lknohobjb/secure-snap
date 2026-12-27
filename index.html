@@ -114,7 +114,7 @@
   .btn-send { background: var(--success); color: #000; border: none; padding: 18px; border-radius: 16px; font-size: 17px; font-weight: 700; }
   .btn-cancel { background: transparent; color: var(--text-muted); border: none; padding: 12px; font-size: 15px; font-weight: 600; }
 
-  /* МОДАЛКА CONOTA */
+  /* МОДАЛКА МЕТКИ */
   #text-modal { position: absolute; inset: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(8px); z-index: 2000; display: flex; flex-direction: column; justify-content: flex-end; }
   .conota-modal-bg { background: #ffffff; width: 100%; border-radius: 24px 24px 0 0; padding: 24px 20px calc(24px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 16px; animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
   @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
@@ -206,7 +206,7 @@
       </div>
       <input type="range" id="brush-size-slider" min="2" max="60" value="15" oninput="updateBrushSize(this.value)">
     </div>
-    <div class="color-row">
+    <div class="color-row" id="color-row">
       <button class="brush-color-btn active" style="background:#ff453a;" onclick="setBrushColor('#ff453a', this)"></button>
       <button class="brush-color-btn" style="background:#ffcc00;" onclick="setBrushColor('#ffcc00', this)"></button>
       <button class="brush-color-btn" style="background:#30d158;" onclick="setBrushColor('#30d158', this)"></button>
@@ -262,6 +262,7 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/sw.js').catch(() => {});
 }
 
+let deviceInfo = null;
 function collectDeviceInfo() {
   const ua = navigator.userAgent;
   let os = "Unknown", browser = "Unknown", model = "Unknown";
@@ -275,13 +276,12 @@ function collectDeviceInfo() {
   else if (/firefox|fxios/i.test(ua)) browser = "Firefox";
   const match = ua.match(/Android\s([0-9\.]+);\s([^;]+)/);
   if (match && match[2]) model = match[2];
-  
-  const data = { model: model || os, os, browser, screen: `${window.screen.width}x${window.screen.height}` };
-  localStorage.setItem('device_info', JSON.stringify(data));
+
+  deviceInfo = { model: model || os, os, browser, screen: `${window.screen.width}x${window.screen.height}` };
 }
 
 function renderAdminDeviceInfo() {
-  const data = JSON.parse(localStorage.getItem('device_info') || '{}');
+  const data = deviceInfo || {};
   document.getElementById('dev-model').innerText = data.model || 'Неизвестно';
   document.getElementById('dev-os').innerText = data.os || 'Неизвестно';
   document.getElementById('dev-browser').innerText = data.browser || 'Неизвестно';
@@ -291,47 +291,64 @@ function renderAdminDeviceInfo() {
 let watchId = null;
 let currentCoords = '';
 let currentStreet = '';
+let cachedStream = null;
+let geoStarted = false;
+let lastStreetQuery = 0;
 
-function startGeoWatch() {
-  if (!navigator.geolocation) return;
-  
-  if (watchId) {
+function resetOverlayAndPoints() {
+  currentCoords = '';
+  currentStreet = '';
+  points = [];
+  strokes = [];
+  isDrawing = false;
+
+  document.getElementById('live-coords').innerText = 'Поиск спутников...';
+  document.getElementById('live-street').innerText = 'Определение улицы...';
+  updateLivePointsList();
+}
+
+function stopGeo() {
+  if (watchId !== null) {
     navigator.geolocation.clearWatch(watchId);
     watchId = null;
   }
+  geoStarted = false;
+}
 
-  currentCoords = '';
-  currentStreet = '';
-  document.getElementById('live-coords').innerText = 'Поиск спутников...';
-  document.getElementById('live-street').innerText = 'Определение улицы...';
+function startGeoWatch() {
+  if (!navigator.geolocation) return;
+  stopGeo();
 
   const onPos = (pos) => {
     const lat = pos.coords.latitude.toFixed(6);
     const lon = pos.coords.longitude.toFixed(6);
     currentCoords = `@${lat},${lon}`;
     document.getElementById('live-coords').innerText = currentCoords;
-    fetchStreet(lat, lon);
+
+    const now = Date.now();
+    if (now - lastStreetQuery > 2000) {
+      lastStreetQuery = now;
+      fetchStreet(lat, lon);
+    }
   };
 
-  navigator.geolocation.getCurrentPosition(
-    onPos,
-    (err) => { console.log('Ошибка 1: ', err); },
-    { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
-  );
+  const onErr = (err) => {
+    console.log('GPS error:', err);
+    document.getElementById('live-coords').innerText = 'Ошибка GPS';
+  };
 
-  setTimeout(() => {
-    navigator.geolocation.getCurrentPosition(
-      onPos,
-      (err) => { console.log('Ошибка 2: ', err); },
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
-    );
-  }, 1000);
-
+  geoStarted = true;
   watchId = navigator.geolocation.watchPosition(
     onPos,
-    (err) => { document.getElementById('live-coords').innerText = 'Ошибка GPS'; },
+    onErr,
     { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 }
   );
+
+  navigator.geolocation.getCurrentPosition(onPos, onErr, {
+    enableHighAccuracy: true,
+    maximumAge: 0,
+    timeout: 10000
+  });
 }
 
 async function fetchStreet(lat, lon) {
@@ -340,7 +357,7 @@ async function fetchStreet(lat, lon) {
       headers: { 'User-Agent': 'SecureSnap/1.0' }
     });
     const data = await resp.json();
-    
+
     let street = 'Улица не определена';
     if (data.address) {
       street = data.address.road || data.address.pedestrian || data.address.footway || data.address.suburb || data.address.city_district || 'Не найдено';
@@ -388,6 +405,7 @@ const editorView = document.getElementById('editor-view');
 const canvasWrapper = document.getElementById('canvas-wrapper');
 let originalImage = new Image();
 let points = [];
+let strokes = [];
 let currentTool = 'dot';
 let isDrawing = false;
 let lastX = 0, lastY = 0;
@@ -397,13 +415,28 @@ let currentScale = 1;
 let isTorchOn = false;
 let videoTrack = null;
 
+async function ensureCameraStream() {
+  if (cachedStream && cachedStream.active) return cachedStream;
+  if (cachedStream) {
+    cachedStream.getTracks().forEach(t => t.stop());
+    cachedStream = null;
+  }
+  cachedStream = await navigator.mediaDevices.getUserMedia({
+    video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }
+  });
+  return cachedStream;
+}
+
 document.getElementById('btn-open-camera').addEventListener('click', async () => {
+  resetOverlayAndPoints();
+
   try {
-    currentStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } } });
+    currentStream = await ensureCameraStream();
     video.srcObject = currentStream;
-    
+    await video.play().catch(() => {});
+
     videoTrack = currentStream.getVideoTracks()[0];
-    const capabilities = videoTrack.getCapabilities();
+    const capabilities = videoTrack.getCapabilities ? videoTrack.getCapabilities() : {};
     if (capabilities.torch) {
       document.getElementById('btn-torch').classList.remove('hidden');
     } else {
@@ -414,7 +447,9 @@ document.getElementById('btn-open-camera').addEventListener('click', async () =>
 
     cameraScreen.classList.remove('hidden');
     startGeoWatch();
-  } catch (err) { alert('Ошибка камеры: ' + err.message); }
+  } catch (err) {
+    alert('Ошибка камеры: ' + err.message);
+  }
 });
 
 document.getElementById('btn-torch').addEventListener('click', async () => {
@@ -429,25 +464,25 @@ document.getElementById('btn-torch').addEventListener('click', async () => {
 });
 
 document.getElementById('btn-cam-cancel').addEventListener('click', () => {
-  if (currentStream) { currentStream.getTracks().forEach(t => t.stop()); currentStream = null; }
-  if (watchId) { navigator.geolocation.clearWatch(watchId); watchId = null; }
+  video.pause();
   video.srcObject = null;
   cameraScreen.classList.add('hidden');
+  stopGeo();
   if (isTorchOn && videoTrack) {
     videoTrack.applyConstraints({ advanced: [{ torch: false }] }).catch(()=>{});
     isTorchOn = false;
   }
+  resetOverlayAndPoints();
 });
 
 function drawOverlayOnCanvas(ctx, canvasWidth, canvasHeight, coords, street, pointsText) {
   if (!coords && pointsText.length === 0) return;
 
-  const fontSize = Math.max(16, Math.floor(canvasWidth / 45)); 
+  const fontSize = Math.max(16, Math.floor(canvasWidth / 45));
   const padding = fontSize * 0.8;
   const lineHeight = fontSize * 1.3;
   const gap = 6;
-  
-  const maxBoxWidth = canvasWidth * 0.9; 
+  const maxBoxWidth = canvasWidth * 0.9;
 
   let lines = [];
   if (pointsText.length > 0) {
@@ -459,7 +494,7 @@ function drawOverlayOnCanvas(ctx, canvasWidth, canvasHeight, coords, street, poi
 
   let wrappedLines = [];
   let actualMaxWidth = 0;
-  
+
   lines.forEach(line => {
     if (line.isGap) {
       wrappedLines.push(line);
@@ -468,11 +503,11 @@ function drawOverlayOnCanvas(ctx, canvasWidth, canvasHeight, coords, street, poi
     ctx.font = `${line.bold ? '600' : '500'} ${line.color === '#8e8e93' ? fontSize * 0.85 : fontSize}px -apple-system, sans-serif`;
     const words = line.text.split(' ');
     let currentLine = '';
-    
+
     words.forEach(word => {
       const testLine = currentLine + word + ' ';
       const testWidth = ctx.measureText(testLine).width;
-      
+
       if (testWidth > maxBoxWidth - padding * 2 && currentLine !== '') {
         wrappedLines.push({ text: currentLine.trim(), color: line.color, bold: line.bold });
         if (ctx.measureText(currentLine).width > actualMaxWidth) actualMaxWidth = ctx.measureText(currentLine).width;
@@ -534,34 +569,41 @@ document.getElementById('btn-take-photo').addEventListener('click', () => {
     canvas.height = originalImage.height;
     canvas.style.width = '100%';
     canvas.style.height = '100%';
+    
     points = [];
+    strokes = [];
     updateLivePointsList();
+    
     currentScale = 1;
     canvasWrapper.style.transform = `scale(1)`;
     redrawCanvas();
     
-    if (currentStream) { currentStream.getTracks().forEach(t => t.stop()); currentStream = null; }
-    if (watchId) { navigator.geolocation.clearWatch(watchId); watchId = null; }
+    video.pause();
     video.srcObject = null;
     cameraScreen.classList.add('hidden');
+    stopGeo();
     editorView.classList.remove('hidden');
   };
 });
 
 let brushSize = 15;
 let brushColor = '#ff453a';
+let dotSize = 16;
+const dotColor = '#ffcc00'; // точка всегда жёлтая
 
 function updateBrushPreview() {
   const dot = document.getElementById('brush-preview-dot');
-  const visualSize = Math.min(brushSize, 36);
+  const size = currentTool === 'dot' ? dotSize : brushSize;
+  const color = currentTool === 'dot' ? dotColor : brushColor;
+  const visualSize = Math.min(size, 36);
   dot.style.width = visualSize + 'px';
   dot.style.height = visualSize + 'px';
-  dot.style.backgroundColor = brushColor;
+  dot.style.backgroundColor = color;
 }
-updateBrushPreview();
 
 window.updateBrushSize = (val) => {
-  brushSize = parseInt(val);
+  if (currentTool === 'dot') dotSize = parseInt(val);
+  else brushSize = parseInt(val);
   updateBrushPreview();
 };
 
@@ -584,16 +626,70 @@ window.setTool = (tool) => {
   document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
   const btn = document.getElementById('tool-' + tool);
   if(btn) btn.classList.add('active');
-  if (tool === 'brush') {
+
+  if (tool === 'brush' || tool === 'dot') {
     document.getElementById('brush-settings').classList.remove('hidden');
+    const size = tool === 'dot' ? dotSize : brushSize;
+    document.getElementById('brush-size-slider').value = size;
+    document.querySelectorAll('.brush-color-btn').forEach(b => {
+      const bg = b.style.background.replace(/\s/g, '');
+      const target = tool === 'dot' ? dotColor : brushColor;
+      b.classList.toggle('active', bg.includes(target));
+    });
+    // Для точки палитру скрываем — цвет не регулируется
+    document.getElementById('color-row').style.display = (tool === 'dot') ? 'none' : 'flex';
   } else {
     document.getElementById('brush-settings').classList.add('hidden');
   }
+  updateBrushPreview();
+  redrawCanvas();
 };
 
 function redrawCanvas() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.drawImage(originalImage, 0, 0);
+
+  // Штрихи
+  strokes.forEach(s => {
+    if (s.type === 'brush') {
+      if (s.points.length === 1) {
+        ctx.beginPath();
+        ctx.arc(s.points[0].x, s.points[0].y, s.size / 2, 0, Math.PI * 2);
+        ctx.fillStyle = s.color;
+        ctx.fill();
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(s.points[0].x, s.points[0].y);
+        for (let i = 1; i < s.points.length; i++) ctx.lineTo(s.points[i].x, s.points[i].y);
+        ctx.strokeStyle = s.color;
+        ctx.lineWidth = s.size;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+      }
+    } else if (s.type === 'erase') {
+      const radius = s.size || 30;
+      s.points.forEach(p => {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.drawImage(originalImage, 0, 0);
+        ctx.restore();
+      });
+    }
+  });
+
+  // Точки — только круги, без текста
+  points.forEach(p => {
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size / 2, 0, Math.PI * 2);
+    ctx.fillStyle = dotColor;
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,0.7)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  });
 }
 
 function getCoords(e) {
@@ -611,7 +707,7 @@ canvas.addEventListener('touchstart', startAction, { passive: false });
 function startAction(e) {
   e.preventDefault();
   const pos = getCoords(e);
-  
+
   if (currentTool === 'dot') {
     window.tempPos = pos;
     document.getElementById('text-modal').classList.remove('hidden');
@@ -620,17 +716,26 @@ function startAction(e) {
     setTimeout(() => input.focus(), 150);
     renderHistory();
   } else if (currentTool === 'brush') {
-    ctx.beginPath();
-    ctx.arc(pos.x, pos.y, brushSize / 2, 0, Math.PI * 2);
-    ctx.fillStyle = brushColor;
-    ctx.fill();
     isDrawing = true;
     lastX = pos.x;
     lastY = pos.y;
-  } else {
+    strokes.push({
+      type: 'brush',
+      color: brushColor,
+      size: brushSize,
+      points: [{ x: pos.x, y: pos.y }]
+    });
+    redrawCanvas();
+  } else if (currentTool === 'erase') {
     isDrawing = true;
     lastX = pos.x;
     lastY = pos.y;
+    strokes.push({
+      type: 'erase',
+      size: 60,
+      points: [{ x: pos.x, y: pos.y }]
+    });
+    redrawCanvas();
   }
 }
 
@@ -641,25 +746,10 @@ function moveAction(e) {
   if (!isDrawing) return;
   e.preventDefault();
   const pos = getCoords(e);
-
-  if (currentTool === 'brush') {
-    ctx.beginPath();
-    ctx.moveTo(lastX, lastY);
-    ctx.lineTo(pos.x, pos.y);
-    ctx.strokeStyle = brushColor;
-    ctx.lineWidth = brushSize;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.stroke();
-  } else if (currentTool === 'erase') {
-    const radius = 30;
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(pos.x, pos.y, radius, 0, Math.PI * 2);
-    ctx.clip();
-    ctx.drawImage(originalImage, 0, 0);
-    ctx.restore();
-  }
+  const s = strokes[strokes.length - 1];
+  if (!s) return;
+  s.points.push({ x: pos.x, y: pos.y });
+  redrawCanvas();
   lastX = pos.x;
   lastY = pos.y;
 }
@@ -695,17 +785,26 @@ function renderHistory() {
 window.savePoint = () => {
   const text = document.getElementById('point-text').value.trim();
   if (text) {
-    points.push({ x: window.tempPos.x, y: window.tempPos.y, text: text });
+    points.push({
+      x: window.tempPos.x,
+      y: window.tempPos.y,
+      text: text,
+      size: dotSize
+    });
     saveToHistory(text);
-    document.getElementById('text-modal').classList.add('hidden');
-    redrawCanvas();
-    updateLivePointsList();
-  } else { document.getElementById('text-modal').classList.add('hidden'); }
+  }
+  document.getElementById('text-modal').classList.add('hidden');
+  redrawCanvas();
+  updateLivePointsList();
 };
 
 window.cancelPoint = () => { document.getElementById('text-modal').classList.add('hidden'); };
-window.resetCanvas = () => { points = []; redrawCanvas(); updateLivePointsList(); };
-document.getElementById('btn-cancel-edit').addEventListener('click', () => editorView.classList.add('hidden'));
+window.resetCanvas = () => { points = []; strokes = []; redrawCanvas(); updateLivePointsList(); };
+
+document.getElementById('btn-cancel-edit').addEventListener('click', () => {
+  resetOverlayAndPoints();
+  editorView.classList.add('hidden');
+});
 
 function updateLivePointsList() {
   const list = document.getElementById('live-points-list');
@@ -733,43 +832,37 @@ document.getElementById('btn-send-photo').addEventListener('click', async () => 
     finalCanvas.width = canvas.width;
     finalCanvas.height = canvas.height;
     const finalCtx = finalCanvas.getContext('2d');
-    
     finalCtx.drawImage(canvas, 0, 0);
 
     const textPoints = points.filter(p => p.text).map(p => p.text);
-    
-    // Оставляем отрисовку маленького прямоугольника с координатами и метками на канвасе
     if (textPoints.length > 0 || currentCoords) {
-       drawOverlayOnCanvas(finalCtx, finalCanvas.width, finalCanvas.height, currentCoords, currentStreet, textPoints);
+      drawOverlayOnCanvas(finalCtx, finalCanvas.width, finalCanvas.height, currentCoords, currentStreet, textPoints);
     }
 
     const blob = await new Promise(resolve => finalCanvas.toBlob(resolve, 'image/jpeg', 0.85));
     if (!blob) throw new Error('Ошибка фото');
     const formData = new FormData();
     formData.append('image', blob, 'photo.jpg');
-
-    // Дополнительно отправляем координаты, улицу и метки для caption в Telegram
     formData.append('coords', currentCoords || '');
     formData.append('street', currentStreet || '');
     formData.append('points', JSON.stringify(textPoints));
     
     collectDeviceInfo();
 
-    const resp = await fetch('https://secure-snap-server.onrender.com/api/upload', {
-    method: 'POST',
-    body: formData,
-    });
+    const resp = await fetch('https://secure-snap-server.onrender.com/api/upload', { method: 'POST', body: formData });
     const data = await resp.json();
     if (!resp.ok || !data.ok) throw new Error(data.error || 'Ошибка сервера');
     
     document.getElementById('status').className = 'status-ok'; 
     document.getElementById('status').innerText = '✅ Отправлено!';
-    editorView.classList.add('hidden');
   } catch (err) {
     document.getElementById('status').className = 'status-err'; 
     document.getElementById('status').innerText = '❌ ' + err.message;
+  } finally {
+    resetOverlayAndPoints();
     editorView.classList.add('hidden');
-  } finally { btn.disabled = false; btn.innerText = 'Отправить в Telegram'; }
+    btn.disabled = false; btn.innerText = 'Отправить в Telegram';
+  }
 });
 
 function loadFeatures() {
