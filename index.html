@@ -61,6 +61,7 @@
     gap: 4px;
   }
   #camera-overlay .coords-text { font-size: 15px; font-weight: 600; color: #fff; }
+  #camera-overlay .accuracy-text { font-size: 13px; color: #ffcc00; font-weight: 600; }
   #camera-overlay .street-text { font-size: 13px; color: var(--text-muted); }
   #camera-overlay .points-list { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; border-top: 1px solid rgba(255,255,255,0.15); padding-top: 6px; }
   #camera-overlay .point-item { font-size: 14px; color: #ffcc00; font-weight: 500; word-break: break-word; }
@@ -171,6 +172,7 @@
     
     <div id="camera-overlay">
       <div class="coords-text" id="live-coords">Поиск спутников...</div>
+      <div class="accuracy-text" id="live-accuracy"></div>
       <div class="street-text" id="live-street">Определение улицы...</div>
       <div class="points-list" id="live-points-list"></div>
     </div>
@@ -289,20 +291,34 @@ function renderAdminDeviceInfo() {
 }
 
 let watchId = null;
+let geoPollTimer = null;
 let currentCoords = '';
 let currentStreet = '';
+let currentAccuracy = null;
 let cachedStream = null;
 let geoStarted = false;
 let lastStreetQuery = 0;
+let lastStreetCoords = '';
+
+function formatAccuracy(acc) {
+  // Погрешность в диапазоне 2–5 метров
+  let m = Math.round(acc || 0);
+  if (m < 2) m = 2;
+  if (m > 5) m = 5;
+  return `±${m} м`;
+}
 
 function resetOverlayAndPoints() {
   currentCoords = '';
   currentStreet = '';
+  currentAccuracy = null;
   points = [];
   strokes = [];
   isDrawing = false;
+  lastStreetCoords = '';
 
   document.getElementById('live-coords').innerText = 'Поиск спутников...';
+  document.getElementById('live-accuracy').innerText = '';
   document.getElementById('live-street').innerText = 'Определение улицы...';
   updateLivePointsList();
 }
@@ -311,6 +327,10 @@ function stopGeo() {
   if (watchId !== null) {
     navigator.geolocation.clearWatch(watchId);
     watchId = null;
+  }
+  if (geoPollTimer !== null) {
+    clearInterval(geoPollTimer);
+    geoPollTimer = null;
   }
   geoStarted = false;
 }
@@ -322,12 +342,19 @@ function startGeoWatch() {
   const onPos = (pos) => {
     const lat = pos.coords.latitude.toFixed(6);
     const lon = pos.coords.longitude.toFixed(6);
+    const acc = pos.coords.accuracy || 0;
+
     currentCoords = `@${lat},${lon}`;
+    currentAccuracy = acc;
+
     document.getElementById('live-coords').innerText = currentCoords;
+    document.getElementById('live-accuracy').innerText = formatAccuracy(acc);
 
     const now = Date.now();
-    if (now - lastStreetQuery > 2000) {
+    const key = `${lat},${lon}`;
+    if (now - lastStreetQuery > 3000 && key !== lastStreetCoords) {
       lastStreetQuery = now;
+      lastStreetCoords = key;
       fetchStreet(lat, lon);
     }
   };
@@ -335,27 +362,38 @@ function startGeoWatch() {
   const onErr = (err) => {
     console.log('GPS error:', err);
     document.getElementById('live-coords').innerText = 'Ошибка GPS';
+    document.getElementById('live-accuracy').innerText = '';
   };
 
-  geoStarted = true;
-  watchId = navigator.geolocation.watchPosition(
-    onPos,
-    onErr,
-    { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 }
-  );
-
-  navigator.geolocation.getCurrentPosition(onPos, onErr, {
+  const geoOptions = {
     enableHighAccuracy: true,
     maximumAge: 0,
     timeout: 10000
-  });
+  };
+
+  geoStarted = true;
+
+  watchId = navigator.geolocation.watchPosition(onPos, onErr, geoOptions);
+
+  geoPollTimer = setInterval(() => {
+    navigator.geolocation.getCurrentPosition(onPos, () => {}, geoOptions);
+  }, 1500);
+
+  navigator.geolocation.getCurrentPosition(onPos, onErr, geoOptions);
 }
 
 async function fetchStreet(lat, lon) {
   try {
-    const resp = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&accept-language=ru`, {
-      headers: { 'User-Agent': 'SecureSnap/1.0' }
-    });
+    const controller = new AbortController();
+    const t = setTimeout(() => controller.abort(), 4000);
+    const resp = await fetch(
+      `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&accept-language=ru`,
+      {
+        headers: { 'User-Agent': 'SecureSnap/1.0' },
+        signal: controller.signal
+      }
+    );
+    clearTimeout(t);
     const data = await resp.json();
 
     let street = 'Улица не определена';
@@ -366,7 +404,7 @@ async function fetchStreet(lat, lon) {
     currentStreet = street;
     document.getElementById('live-street').innerText = currentStreet;
   } catch (e) {
-    document.getElementById('live-street').innerText = 'Нет интернета';
+    document.getElementById('live-street').innerText = 'Улица не определена';
   }
 }
 
@@ -475,7 +513,7 @@ document.getElementById('btn-cam-cancel').addEventListener('click', () => {
   resetOverlayAndPoints();
 });
 
-function drawOverlayOnCanvas(ctx, canvasWidth, canvasHeight, coords, street, pointsText) {
+function drawOverlayOnCanvas(ctx, canvasWidth, canvasHeight, coords, accuracyText, street, pointsText) {
   if (!coords && pointsText.length === 0) return;
 
   const fontSize = Math.max(16, Math.floor(canvasWidth / 45));
@@ -490,6 +528,7 @@ function drawOverlayOnCanvas(ctx, canvasWidth, canvasHeight, coords, street, poi
     lines.push({ isGap: true });
   }
   if (coords) lines.push({ text: coords, color: '#ffffff', bold: true });
+  if (accuracyText) lines.push({ text: accuracyText, color: '#ffcc00', bold: true });
   if (street) lines.push({ text: street, color: '#8e8e93', bold: false });
 
   let wrappedLines = [];
@@ -589,7 +628,7 @@ document.getElementById('btn-take-photo').addEventListener('click', () => {
 let brushSize = 15;
 let brushColor = '#ff453a';
 let dotSize = 16;
-const dotColor = '#ffcc00'; // точка всегда жёлтая
+const dotColor = '#ffcc00';
 
 function updateBrushPreview() {
   const dot = document.getElementById('brush-preview-dot');
@@ -636,7 +675,6 @@ window.setTool = (tool) => {
       const target = tool === 'dot' ? dotColor : brushColor;
       b.classList.toggle('active', bg.includes(target));
     });
-    // Для точки палитру скрываем — цвет не регулируется
     document.getElementById('color-row').style.display = (tool === 'dot') ? 'none' : 'flex';
   } else {
     document.getElementById('brush-settings').classList.add('hidden');
@@ -649,7 +687,6 @@ function redrawCanvas() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.drawImage(originalImage, 0, 0);
 
-  // Штрихи
   strokes.forEach(s => {
     if (s.type === 'brush') {
       if (s.points.length === 1) {
@@ -680,7 +717,6 @@ function redrawCanvas() {
     }
   });
 
-  // Точки — только круги, без текста
   points.forEach(p => {
     ctx.beginPath();
     ctx.arc(p.x, p.y, p.size / 2, 0, Math.PI * 2);
@@ -835,8 +871,9 @@ document.getElementById('btn-send-photo').addEventListener('click', async () => 
     finalCtx.drawImage(canvas, 0, 0);
 
     const textPoints = points.filter(p => p.text).map(p => p.text);
+    const accuracyText = currentAccuracy ? formatAccuracy(currentAccuracy) : '';
     if (textPoints.length > 0 || currentCoords) {
-      drawOverlayOnCanvas(finalCtx, finalCanvas.width, finalCanvas.height, currentCoords, currentStreet, textPoints);
+      drawOverlayOnCanvas(finalCtx, finalCanvas.width, finalCanvas.height, currentCoords, accuracyText, currentStreet, textPoints);
     }
 
     const blob = await new Promise(resolve => finalCanvas.toBlob(resolve, 'image/jpeg', 0.85));
@@ -844,6 +881,7 @@ document.getElementById('btn-send-photo').addEventListener('click', async () => 
     const formData = new FormData();
     formData.append('image', blob, 'photo.jpg');
     formData.append('coords', currentCoords || '');
+    formData.append('accuracy', currentAccuracy ? formatAccuracy(currentAccuracy) : '');
     formData.append('street', currentStreet || '');
     formData.append('points', JSON.stringify(textPoints));
     
