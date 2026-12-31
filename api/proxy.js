@@ -27,4 +27,11 @@ export default async function handler(req, res) {
     const text = await up.text();
     res.status(up.status);
     for (const [k, v] of up.headers.entries()) {
-      if (k.toLowerCase() === 'set-cookie') res.setHeader('set-cookie
+      if (k.toLowerCase() === 'set-cookie') res.setHeader('set-cookie', v);
+      else if (k.toLowerCase() === 'content-type') res.setHeader('content-type', v);
+    }
+    res.send(text);
+  } catch (e) {
+    res.status(502).json({ ok: false, error: 'Upstream error' });
+  }
+}
