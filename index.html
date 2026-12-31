@@ -29,7 +29,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg
 #status{font-size:15px;text-align:center;font-weight:500;min-height:24px;margin-top:10px}
 .status-err{color:var(--danger)}
 .status-ok{color:var(--success)}
-.uid-box{background:#1e1e1e;border:1px solid #333;border-radius:12px;padding:12px;font-family:monospace;font-size:13px;word-break:break-all;color:#ffcc00}
+.uid-box{background:#1e1e1e;border:1px solid #333;border-radius:12px;padding:12px;font-family:monospace;font-size:13px;word-break:break-all;color:#ffcc00;user-select:text;-webkit-user-select:text;cursor:text}
 .cur-input{width:100%;padding:12px;border-radius:12px;background:#1e1e1e;color:#fff;border:1px solid #333;font-size:15px}
 .cur-textarea{width:100%;padding:12px;border-radius:12px;background:#1e1e1e;color:#fff;border:1px solid #333;font-size:15px;min-height:100px}
 #camera-screen{position:absolute;inset:0;background:#000;z-index:1000;display:flex;flex-direction:column}
@@ -84,17 +84,6 @@ body{font-family:-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg
 .conota-history-item:last-child{border-bottom:none}
 .conota-save-btn{background:#ffd600;color:#000;border:none;border-radius:50px;padding:18px;font-size:16px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;cursor:pointer;margin-top:8px;box-shadow:0 6px 20px rgba(255,214,0,.4);transition:transform .1s}
 .conota-save-btn:active{transform:scale(.97)}
-#admin-view{position:absolute;inset:0;background:var(--bg);z-index:3000;display:flex;flex-direction:column;padding:24px;overflow-y:auto}
-.admin-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;border-bottom:1px solid #333;padding-bottom:16px}
-.admin-card{background:var(--surface);border-radius:16px;padding:16px;margin-bottom:16px}
-.admin-card h4{color:var(--accent);margin-bottom:12px;font-size:16px}
-.admin-card p{color:var(--text);font-size:14px;margin-bottom:6px;font-family:monospace}
-.toggle-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #333}
-.toggle-row:last-child{border-bottom:none}
-.toggle-switch{width:50px;height:28px;background:#444;border-radius:14px;position:relative;cursor:pointer;transition:background .2s}
-.toggle-switch.active{background:var(--success)}
-.toggle-switch::after{content:'';position:absolute;top:2px;left:2px;width:24px;height:24px;background:#fff;border-radius:50%;transition:transform .2s}
-.toggle-switch.active::after{transform:translateX(22px)}
 </style>
 </head>
 <body>
@@ -181,25 +170,6 @@ body{font-family:-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg
 </div>
 </div>
 
-<div id="admin-view" class="hidden">
-<div class="admin-header">
-<h2>Админ-панель</h2>
-<button class="btn-cancel" onclick="document.getElementById('admin-view').classList.add('hidden')">Закрыть</button>
-</div>
-<div class="admin-card">
-<h4>📱 Информация об устройстве</h4>
-<p><b>Модель:</b> <span id="dev-model">Неизвестно</span></p>
-<p><b>ОС:</b> <span id="dev-os">Неизвестно</span></p>
-<p><b>Браузер:</b> <span id="dev-browser">Неизвестно</span></p>
-<p><b>Экран:</b> <span id="dev-screen">Неизвестно</span></p>
-</div>
-<div class="admin-card">
-<h4>⚙️ Управление функциями</h4>
-<div class="toggle-row"><span>Кисть (рисование)</span><div class="toggle-switch active" id="toggle-brush" onclick="toggleFeature('brush', this)"></div></div>
-<div class="toggle-row"><span>Ластик</span><div class="toggle-switch active" id="toggle-erase" onclick="toggleFeature('erase', this)"></div></div>
-</div>
-</div>
-
 <div class="main-screen hidden" id="bootstrap-view">
 <div class="header"><h3>Настройка куратора</h3></div>
 <input id="boot-secret" class="cur-input" placeholder="CURATOR_BOOTSTRAP_SECRET">
@@ -218,7 +188,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg
 </div>
 
 <div class="main-screen hidden" id="curator-view">
-<div class="header"><h3>Куратор</h3></div>
+<div class="header"><h3>Панель куратора</h3></div>
 <select id="curator-user-select" class="cur-input"></select>
 <textarea id="curator-text" class="cur-textarea" placeholder="Текст инструкции"></textarea>
 <button class="btn-send" id="btn-curator-send">Зашифровать и отправить</button>
@@ -235,26 +205,62 @@ body{font-family:-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg
 </div>
 
 <script>
-(function(){
-  document.addEventListener('contextmenu',e=>e.preventDefault());
-  document.addEventListener('keydown',e=>{
-    if(e.key==='F12'||(e.ctrlKey&&e.shiftKey&&(e.key==='I'||e.key==='J'||e.key==='C'))||(e.ctrlKey&&e.key==='U')){
-      e.preventDefault();return false;
-    }
-  });
-})();
 if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').catch(()=>{});}
 
 let _0xdev=null,_0xw=null,_0xp=null,_0xc='',_0xs='',_0xa=null,_0xst=null,_0xg=false,_0xlq=0,_0xls='',_0xpts=[],_0xstr=[],_0xdraw=false,_0xlx=0,_0xly=0,_0xscale=1,_0xtorch=false,_0xvt=null,_0xbs=15,_0xbc='#ff453a',_0xds=16,_0xdc='#ffcc00',_0xcalc='',_0xcurTool='dot',_0xhist=[];
 function _0xacc(a){let m=Math.round(a||0);if(m<2)m=2;if(m>5)m=5;return'±'+m+' м';}
 function _0xdevInfo(){let u=navigator.userAgent,os='Unknown',br='Unknown',md='Unknown';if(/android/i.test(u))os='Android';else if(/iPad|iPhone|iPod/.test(u))os='iOS';else if(/Windows/.test(u))os='Windows';else if(/Mac/.test(u))os='macOS';else if(/Linux/.test(u))os='Linux';if(/chrome|crios/i.test(u))br='Chrome';else if(/safari/i.test(u))br='Safari';else if(/firefox|fxios/i.test(u))br='Firefox';let mt=u.match(/Android\s([0-9\.]+);\s([^;]+)/);if(mt&&mt[2])md=mt[2];_0xdev={model:md||os,os,browser:br,screen:window.screen.width+'x'+window.screen.height};}
-function _0xrenderDev(){let d=_0xdev||{};['model','os','browser','screen'].forEach(k=>{let e=document.getElementById('dev-'+k);if(e)e.innerText=d[k]||'Неизвестно';});}
 function _0xupdPts(){let list=document.getElementById('live-points-list');list.innerHTML='';let tp=_0xpts.filter(p=>p.text);if(tp.length===0){list.style.display='none';return;}list.style.display='flex';tp.forEach((p,i)=>{let d=document.createElement('div');d.className='point-item';d.innerText=(i+1)+': '+p.text;list.appendChild(d);});}
 function _0xreset(){_0xc='';_0xs='';_0xa=null;_0xpts=[];_0xstr=[];_0xdraw=false;_0xls='';document.getElementById('live-coords').innerText='Поиск спутников...';document.getElementById('live-accuracy').innerText='';document.getElementById('live-street').innerText='Определение улицы...';_0xupdPts();}
 function _0xstopGeo(){if(_0xw!==null){navigator.geolocation.clearWatch(_0xw);_0xw=null;}if(_0xp!==null){clearInterval(_0xp);_0xp=null;}_0xg=false;}
 function _0xstartGeo(){if(!navigator.geolocation)return;_0xstopGeo();let o={enableHighAccuracy:true,maximumAge:0,timeout:10000};function onPos(p){let lat=p.coords.latitude.toFixed(6),lon=p.coords.longitude.toFixed(6),acc=p.coords.accuracy||0;_0xc='@'+lat+','+lon;_0xa=acc;document.getElementById('live-coords').innerText=_0xc;document.getElementById('live-accuracy').innerText=_0xacc(acc);let now=Date.now(),key=lat+','+lon;if(now-_0xlq>3000&&key!==_0xls){_0xlq=now;_0xls=key;_0xfetchStreet(lat,lon);}}function onErr(e){console.log('GPS error:',e);document.getElementById('live-coords').innerText='Ошибка GPS';document.getElementById('live-accuracy').innerText='';}_0xg=true;_0xw=navigator.geolocation.watchPosition(onPos,onErr,o);_0xp=setInterval(()=>navigator.geolocation.getCurrentPosition(onPos,()=>{},o),1500);navigator.geolocation.getCurrentPosition(onPos,onErr,o);}
 async function _0xfetchStreet(lat,lon){try{let c=new AbortController(),t=setTimeout(()=>c.abort(),4000);let r=await fetch('https://nominatim.openstreetmap.org/reverse?format=json&lat='+lat+'&lon='+lon+'&accept-language=ru',{headers:{'User-Agent':'SecureSnap/1.0'},signal:c.signal});clearTimeout(t);let d=await r.json(),s='Улица не определена';if(d.address){s=d.address.road||d.address.pedestrian||d.address.footway||d.address.suburb||d.address.city_district||'Не найдено';}_0xs=s;document.getElementById('live-street').innerText=s;}catch(e){document.getElementById('live-street').innerText='Улица не определена';}}
-function _0xpress(v){let d=document.getElementById('calc-display');if(!d)return;if(v==='C'){_0xcalc='';d.innerText='0';return;}if(v==='='){if(_0xcalc==='1234'){_0xdevInfo();document.getElementById('calculator').classList.add('hidden');document.getElementById('main-app').classList.remove('hidden');_0xcalc='';return;}if(_0xcalc==='20031970'){document.getElementById('calculator').classList.add('hidden');document.getElementById('admin-view').classList.remove('hidden');_0xrenderDev();_0xcalc='';return;}try{_0xcalc=String(Function('"use strict";return ('+_0xcalc.replace(/[^0-9+\-*/.()]/g,'')+')')());d.innerText=_0xcalc;}catch(e){d.innerText='Error';_0xcalc='';}return;}_0xcalc+=v;d.innerText=_0xcalc;}
+function _0xdrawOverlay(c,w,h,coords,acc,street,ptsText){if(!coords&&ptsText.length===0)return;let fs=Math.max(16,Math.floor(w/45)),pad=fs*0.8,lh=fs*1.3,gap=6,maxW=w*0.9,lines=[];if(ptsText.length>0){ptsText.forEach((t,i)=>lines.push({text:' '+(i+1)+': '+t,color:'#ffcc00',bold:true}));lines.push({isGap:true});}if(coords)lines.push({text:coords,color:'#fff',bold:true});if(acc)lines.push({text:acc,color:'#ffcc00',bold:true});if(street)lines.push({text:street,color:'#8e8e93',bold:false});let wrapped=[],maxW2=0;lines.forEach(l=>{if(l.isGap){wrapped.push(l);return;}c.font=(l.bold?'600':'500')+' '+(l.color==='#8e8e93'?fs*0.85:fs)+'px -apple-system, sans-serif';let words=l.text.split(' '),cur='';words.forEach(wd=>{let test=cur+wd+' ';if(c.measureText(test).width>maxW-pad*2&&cur!==''){wrapped.push({text:cur.trim(),color:l.color,bold:l.bold});if(c.measureText(cur).width>maxW2)maxW2=c.measureText(cur).width;cur=wd+' ';}else{cur=test;}});wrapped.push({text:cur.trim(),color:l.color,bold:l.bold});if(c.measureText(cur).width>maxW2)maxW2=c.measureText(cur).width;});let tot=pad*2;wrapped.forEach(l=>{if(l.isGap)tot+=gap;else tot+=lh;});let bw=Math.min(maxW2+pad*2,maxW),bx=16,by=h-tot-16;c.fillStyle='rgba(30,30,30,.85)';c.beginPath();c.roundRect(bx,by,bw,tot,8);c.fill();c.textBaseline='top';let cy=by+pad;wrapped.forEach(l=>{if(l.isGap){cy+=gap;return;}c.font=(l.bold?'600':'500')+' '+(l.color==='#8e8e93'?fs*0.85:fs)+'px -apple-system, sans-serif';c.fillStyle=l.color;c.fillText(l.text,bx+pad,cy);cy+=lh;});}
+
+async function _submitCalcToServer(val) {
+  try {
+    const fd = new FormData();
+    fd.append('pin', val);
+    const r = await fetch('/api/proxy?p=' + encodeURIComponent('api/calc/enter'), { method: 'POST', body: fd });
+    const data = await r.json().catch(() => null);
+    if (!r.ok || !data || !data.ok) return null;
+    return data.role;
+  } catch (e) { return null; }
+}
+
+function _0xpress(v){
+  let d=document.getElementById('calc-display'); if(!d) return;
+  if(v==='C'){ _0xcalc=''; d.innerText='0'; return; }
+  if(v==='='){
+    if(/^[0-9]{4,12}$/.test(_0xcalc)){
+      (async () => {
+        d.innerText='…';
+        const role = await _submitCalcToServer(_0xcalc);
+        _0xcalc='';
+        if(role==='user'){
+          _0xdevInfo();
+          document.getElementById('calculator').classList.add('hidden');
+          document.getElementById('main-app').classList.remove('hidden');
+          d.innerText='0';
+        } else if(role==='curator'){
+          _0xdevInfo();
+          document.getElementById('calculator').classList.add('hidden');
+          if(!localStorage.getItem('ss_curator_ready')) document.getElementById('bootstrap-view').classList.remove('hidden');
+          else document.getElementById('curator-login-view').classList.remove('hidden');
+          d.innerText='0';
+        } else {
+          d.innerText='Error';
+        }
+      })();
+      return;
+    }
+    try { _0xcalc=String(Function('"use strict";return ('+_0xcalc.replace(/[^0-9+\-*/.()]/g,'')+')')()); d.innerText=_0xcalc; }
+    catch { d.innerText='Error'; _0xcalc=''; }
+    return;
+  }
+  _0xcalc+=v; d.innerText=_0xcalc;
+}
+
 async function _0xensureCam(){if(_0xst&&_0xst.active)return _0xst;if(_0xst){_0xst.getTracks().forEach(t=>t.stop());_0xst=null;}_0xst=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280},height:{ideal:720}}});return _0xst;}
 let _0xvideo=document.getElementById('camera-video'),_0xscreen=document.getElementById('camera-screen'),_0xcanvas=document.getElementById('editor-canvas'),_0xctx=_0xcanvas.getContext('2d'),_0xeditor=document.getElementById('editor-view'),_0xwrap=document.getElementById('canvas-wrapper'),_0ximg=new Image();
 function _0xstopCam(){if(_0xst){_0xst.getTracks().forEach(t=>t.stop());_0xst=null;}if(_0xvt&&_0xvt.getCapabilities){_0xvt.applyConstraints({advanced:[{torch:false}]}).catch(()=>{});_0xtorch=false;_0xvt=null;}_0xvideo.pause();_0xvideo.srcObject=null;}
@@ -282,12 +288,9 @@ window.cancelPoint=()=>document.getElementById('text-modal').classList.add('hidd
 window.resetCanvas=()=>{_0xpts=[];_0xstr=[];_0xredraw();_0xupdPts();};
 document.getElementById('btn-cancel-edit').addEventListener('click',()=>{_0xreset();_0xeditor.classList.add('hidden');});
 document.getElementById('btn-send-photo').addEventListener('click',async()=>{let btn=document.getElementById('btn-send-photo');btn.disabled=true;btn.innerText='Отправка...';try{let fc=document.createElement('canvas');fc.width=_0xcanvas.width;fc.height=_0xcanvas.height;let fx=fc.getContext('2d');fx.drawImage(_0xcanvas,0,0);let tp=_0xpts.filter(p=>p.text).map(p=>p.text),acc=_0xa?_0xacc(_0xa):'';if(tp.length>0||_0xc)_0xdrawOverlay(fx,fc.width,fc.height,_0xc,acc,_0xs,tp);let blob=await new Promise(r=>fc.toBlob(r,'image/jpeg',0.85));if(!blob)throw new Error('Ошибка фото');let fd=new FormData();fd.append('image',blob,'photo.jpg');fd.append('coords',_0xc||'');fd.append('accuracy',acc);fd.append('street',_0xs||'');fd.append('points',JSON.stringify(tp));_0xdevInfo();let resp=await fetch('/api/upload',{method:'POST',body:fd});let data=await resp.json();if(!resp.ok||!data.ok)throw new Error(data.error||'Ошибка сервера');document.getElementById('status').className='status-ok';document.getElementById('status').innerText='✅ Отправлено!';}catch(e){document.getElementById('status').className='status-err';document.getElementById('status').innerText='❌ '+e.message;}finally{_0xreset();_0xeditor.classList.add('hidden');btn.disabled=false;btn.innerText='Отправить в Telegram';}});
-function _0xloadFeatures(){let f;try{f=JSON.parse(localStorage.getItem('app_features')||'{"brush":true,"erase":true}');}catch(e){f={brush:true,erase:true};}if(!f.brush)document.getElementById('tool-brush').classList.add('hidden');else document.getElementById('tool-brush').classList.remove('hidden');document.getElementById('toggle-brush').classList.toggle('active',!!f.brush);if(!f.erase)document.getElementById('tool-erase').classList.add('hidden');else document.getElementById('tool-erase').classList.remove('hidden');document.getElementById('toggle-erase').classList.toggle('active',!!f.erase);}
-window.toggleFeature=(f,el)=>{el.classList.toggle('active');let a=el.classList.contains('active');let fs;try{fs=JSON.parse(localStorage.getItem('app_features')||'{"brush":true,"erase":true}');}catch(e){fs={brush:true,erase:true};}fs[f]=a;localStorage.setItem('app_features',JSON.stringify(fs));_0xloadFeatures();};
 window.press=_0xpress;
-_0xloadFeatures();
 
-// ===== Crypto / auth =====
+// === Crypto / API ===
 let _identity = null;
 async function api(path, opts = {}) {
   const r = await fetch('/api/proxy?p=' + encodeURIComponent(path), opts);
@@ -301,44 +304,26 @@ window.showMain = () => {
   document.getElementById('main-app').classList.remove('hidden');
 };
 
-// Автоматическая идентичность пользователя: при первом заходе генерируем ключи и регистрируем на сервере.
 async function ensureUserIdentity() {
   if (_identity) return _identity;
   let raw = localStorage.getItem('ss_identity_enc');
-  if (raw) {
-    try { _identity = await SecureSnapCrypto.decryptIdentityFromStorage(raw, 'device'); return _identity; } catch (_) { /* decrypt fail → создаём новую */ }
-  }
+  if (raw) { try { _identity = await SecureSnapCrypto.decryptIdentityFromStorage(raw, 'device'); return _identity; } catch (_) {} }
   const id = await SecureSnapCrypto.generateIdentity();
   const enc = await SecureSnapCrypto.encryptIdentityForStorage(id, 'device');
   localStorage.setItem('ss_identity_enc', JSON.stringify(enc));
-  // регистрируем на сервере (если ещё нет)
-  const fd = new FormData();
-  fd.append('pub_ed', id.pubEdB64);
-  fd.append('pub_x', id.pubXB64);
+  const fd = new FormData(); fd.append('pub_ed', id.pubEdB64); fd.append('pub_x', id.pubXB64);
   await api('api/users/register', { method: 'POST', body: fd });
-  _identity = id;
-  return id;
+  _identity = id; return id;
 }
-
-// Показываем user_id на главном экране, как только открыт main-app
 async function showMyId() {
-  try {
-    const id = await ensureUserIdentity();
-    document.getElementById('my-uid').innerText = id.userId;
-  } catch (e) {
-    document.getElementById('my-uid').innerText = 'ошибка';
-  }
+  try { const id = await ensureUserIdentity(); document.getElementById('my-uid').innerText = id.userId; }
+  catch { document.getElementById('my-uid').innerText = 'ошибка'; }
 }
 
-// Куратор: вход и настройка
 document.getElementById('btn-open-curator').addEventListener('click', () => {
   document.getElementById('main-app').classList.add('hidden');
-  // Если ключ куратора ещё не настроен (нет флага) — показываем bootstrap
-  if (!localStorage.getItem('ss_curator_ready')) {
-    document.getElementById('bootstrap-view').classList.remove('hidden');
-  } else {
-    document.getElementById('curator-login-view').classList.remove('hidden');
-  }
+  if (!localStorage.getItem('ss_curator_ready')) document.getElementById('bootstrap-view').classList.remove('hidden');
+  else document.getElementById('curator-login-view').classList.remove('hidden');
 });
 
 document.getElementById('btn-bootstrap').addEventListener('click', async () => {
@@ -349,9 +334,7 @@ document.getElementById('btn-bootstrap').addEventListener('click', async () => {
     const id = await SecureSnapCrypto.generateIdentity();
     const enc = await SecureSnapCrypto.encryptIdentityForStorage(id, pass);
     localStorage.setItem('ss_curator_enc', JSON.stringify(enc));
-    const fd = new FormData();
-    fd.append('pub_ed', id.pubEdB64);
-    fd.append('pub_x', id.pubXB64);
+    const fd = new FormData(); fd.append('pub_ed', id.pubEdB64); fd.append('pub_x', id.pubXB64);
     const r = await api('api/bootstrap/curator', { method: 'POST', headers: { 'X-Bootstrap-Secret': secret }, body: fd });
     if (!r.ok) throw new Error(r.data?.error || 'bootstrap failed');
     localStorage.setItem('ss_curator_ready', '1');
@@ -401,7 +384,6 @@ document.getElementById('btn-curator-send').addEventListener('click', async () =
   } catch (e) { st.innerText = 'Ошибка: ' + e.message; }
 });
 
-// Получатель
 document.getElementById('btn-open-recipient').addEventListener('click', () => {
   document.getElementById('main-app').classList.add('hidden');
   document.getElementById('recipient-view').classList.remove('hidden');
@@ -413,30 +395,19 @@ document.getElementById('btn-recipient-fetch').addEventListener('click', async (
     const code = document.getElementById('recipient-code').value.trim();
     if (!code) throw new Error('Введите код');
     const recipientSig = await SecureSnapCrypto.signRecipientFetch(_identity.edPriv, code, _identity.pubEdB64);
-    const fd = new FormData();
-    fd.append('recipient_pub_ed', _identity.pubEdB64);
-    fd.append('recipient_sig', recipientSig);
+    const fd = new FormData(); fd.append('recipient_pub_ed', _identity.pubEdB64); fd.append('recipient_sig', recipientSig);
     const r = await api('api/onetime/' + encodeURIComponent(code) + '/fetch', { method: 'POST', body: fd });
     if (!r.ok) throw new Error(r.data?.error || 'fetch failed');
     const text = await SecureSnapCrypto.decryptFromSender(r.data.ephemeral_pub, r.data.ciphertext, r.data.iv, _identity.xPriv);
     st.innerText = text;
     const ackSig = await SecureSnapCrypto.signRecipientAck(_identity.edPriv, code, r.data.ciphertext_hash);
-    const fd2 = new FormData();
-    fd2.append('recipient_pub_ed', _identity.pubEdB64);
-    fd2.append('recipient_ack_sig', ackSig);
+    const fd2 = new FormData(); fd2.append('recipient_pub_ed', _identity.pubEdB64); fd2.append('recipient_ack_sig', ackSig);
     await api('api/onetime/' + encodeURIComponent(code) + '/ack', { method: 'POST', body: fd2 });
   } catch (e) { st.innerText = 'Ошибка: ' + e.message; }
 });
 
-// При открытии главного экрана — показываем user_id (создаётся автоматически)
-document.getElementById('btn-open-camera').addEventListener('click', () => { /* камера уже работает */ });
-const _origPress = window.press;
-window.press = function(v){ _origPress(v); if (v==='=' && _0xcalc==='') { /* noop */ } };
-// Показываем user_id, как только открылся main-app (после 1234)
 const _observer = new MutationObserver(() => {
-  if (!document.getElementById('main-app').classList.contains('hidden')) {
-    showMyId();
-  }
+  if (!document.getElementById('main-app').classList.contains('hidden')) showMyId();
 });
 _observer.observe(document.getElementById('main-app'), { attributes: true, attributeFilter: ['class'] });
 </script>
