@@ -10,6 +10,7 @@
 <title>Калькулятор</title>
 <link rel="manifest" href="/manifest.json?v=21">
 <link rel="apple-touch-icon" href="/icon-192.png">
+<script src="/crypto.js"></script>
 <style>
 :root{--bg:#121212;--surface:#1e1e1e;--surface-light:#2c2c2e;--primary:#0a84ff;--accent:#ffcc00;--danger:#ff453a;--success:#30d158;--text:#fff;--text-muted:#8e8e93}
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -94,6 +95,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg
 .toggle-switch.active{background:var(--success)}
 .toggle-switch::after{content:'';position:absolute;top:2px;left:2px;width:24px;height:24px;background:#fff;border-radius:50%;transition:transform .2s}
 .toggle-switch.active::after{transform:translateX(22px)}
+.cur-input{width:100%;padding:12px;border-radius:12px;background:#1e1e1e;color:#fff;border:1px solid #333;font-size:15px}
+.cur-textarea{width:100%;padding:12px;border-radius:12px;background:#1e1e1e;color:#fff;border:1px solid #333;font-size:15px;min-height:100px}
 </style>
 </head>
 <body>
@@ -111,6 +114,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg
 <div class="main-screen hidden" id="main-app">
 <div class="header"><h3>Новый снимок</h3></div>
 <button class="btn-snap" id="btn-open-camera">📷 Открыть камеру</button>
+<button class="btn-snap" id="btn-open-curator" style="margin-top:12px;background:#2c2c2e">🛡 Куратор</button>
+<button class="btn-snap" id="btn-open-recipient" style="margin-top:12px;background:#2c2c2e">📥 Получить</button>
 <div id="status"></div>
 </div>
 </div>
@@ -190,7 +195,30 @@ body{font-family:-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg
 <div class="toggle-row"><span>Ластик</span><div class="toggle-switch active" id="toggle-erase" onclick="toggleFeature('erase', this)"></div></div>
 </div>
 </div>
+
+<!-- ===== Экран куратора ===== -->
+<div class="main-screen hidden" id="curator-view">
+<div class="header"><h3>Куратор</h3></div>
+<textarea id="curator-text" class="cur-textarea" placeholder="Текст инструкции"></textarea>
+<input type="text" id="curator-recipient-pubx" class="cur-input" placeholder="pubX получателя (base64)">
+<input type="text" id="curator-recipient-id" class="cur-input" placeholder="recipient_id (sha256 pubEd, hex)">
+<button class="btn-send" id="btn-curator-send">Зашифровать и отправить</button>
+<button class="btn-cancel" onclick="showMain()">Назад</button>
+<div id="curator-status"></div>
+</div>
+
+<!-- ===== Экран получателя ===== -->
+<div class="main-screen hidden" id="recipient-view">
+<div class="header"><h3>Получить материал</h3></div>
+<input type="text" id="recipient-code" class="cur-input" placeholder="Код">
+<button class="btn-send" id="btn-recipient-fetch">Получить и расшифровать</button>
+<img id="recipient-img" style="max-width:100%;border-radius:12px;display:none">
+<button class="btn-cancel" onclick="showMain()">Назад</button>
+<div id="recipient-status"></div>
+</div>
+
 <script>
+// ===== Защита от DevTools / ПКМ / горячих клавиш =====
 (function(){
   document.addEventListener('contextmenu',e=>e.preventDefault());
   document.addEventListener('keydown',e=>{
@@ -251,6 +279,105 @@ window.toggleFeature=(f,el)=>{el.classList.toggle('active');let a=el.classList.c
 window.press=_0xpress;
 _0xloadFeatures();
 window.addEventListener('beforeunload',()=>{_0xstopCam();_0xstopGeo();_0xpts=[];_0xstr=[];_0xhist=[];_0xctx.clearRect(0,0,_0xcanvas.width,_0xcanvas.height);_0ximg.src='';});
+
+// ===== НОВЫЙ E2E КАНАЛ =====
+let _identity = null;
+async function ensureIdentity() {
+  if (_identity) return _identity;
+  _identity = await SecureSnapCrypto.generateIdentity();
+  return _identity;
+}
+
+window.showMain = () => {
+  ['curator-view','recipient-view'].forEach(id => document.getElementById(id).classList.add('hidden'));
+  document.getElementById('main-app').classList.remove('hidden');
+};
+
+document.getElementById('btn-open-curator').addEventListener('click', () => {
+  document.getElementById('main-app').classList.add('hidden');
+  document.getElementById('curator-view').classList.remove('hidden');
+});
+document.getElementById('btn-open-recipient').addEventListener('click', () => {
+  document.getElementById('main-app').classList.add('hidden');
+  document.getElementById('recipient-view').classList.remove('hidden');
+});
+
+document.getElementById('btn-curator-send').addEventListener('click', async () => {
+  const status = document.getElementById('curator-status');
+  status.innerText = '...';
+  try {
+    const text = document.getElementById('curator-text').value.trim();
+    const recipientPubX = document.getElementById('curator-recipient-pubx').value.trim();
+    const recipientId = document.getElementById('curator-recipient-id').value.trim();
+    if (!text || !recipientPubX || !recipientId) { status.innerText = 'Заполни все поля'; return; }
+
+    const identity = await ensureIdentity();
+    const enc = await SecureSnapCrypto.encryptForRecipient(recipientPubX, text);
+
+    const requestId = crypto.randomUUID();
+    const nonce = SecureSnapCrypto.b64(crypto.getRandomValues(new Uint8Array(16)));
+    const expiresAt = String(Math.floor(Date.now() / 1000) + 600);
+
+    const signature = await SecureSnapCrypto.signCuratorOp(identity.edPriv, {
+      recipient_id: recipientId,
+      recipient_pub_x: recipientPubX,
+      ephemeral_pub: enc.ephemeral_pub,
+      request_id: requestId,
+      expires_at: expiresAt,
+      nonce,
+      iv: enc.iv,
+      server_hash: enc.ciphertext_hash,
+    });
+
+    const fd = new FormData();
+    fd.append('ciphertext', enc.ciphertext);
+    fd.append('ephemeral_pub', enc.ephemeral_pub);
+    fd.append('iv', enc.iv);
+    fd.append('recipient_id', recipientId);
+    fd.append('recipient_pub_x', recipientPubX);
+    fd.append('request_id', requestId);
+    fd.append('expires_at', expiresAt);
+    fd.append('nonce', nonce);
+    fd.append('signature', signature);
+
+    const r = await fetch('/api/onetime', { method: 'POST', body: fd });
+    const d = await r.json();
+    status.innerText = d.ok ? 'Код: ' + d.code : ('Ошибка: ' + (d.error || r.status));
+  } catch (e) {
+    status.innerText = 'Ошибка: ' + e.message;
+  }
+});
+
+document.getElementById('btn-recipient-fetch').addEventListener('click', async () => {
+  const status = document.getElementById('recipient-status');
+  status.innerText = '...';
+  try {
+    const code = document.getElementById('recipient-code').value.trim();
+    if (!code) { status.innerText = 'Введи код'; return; }
+
+    const identity = await ensureIdentity();
+    const recipientSig = await SecureSnapCrypto.signRecipientFetch(identity.edPriv, code, identity.pubEdB64);
+
+    const fd = new FormData();
+    fd.append('recipient_pub_ed', identity.pubEdB64);
+    fd.append('recipient_sig', recipientSig);
+
+    const r = await fetch('/api/onetime/' + encodeURIComponent(code) + '/fetch', { method: 'POST', body: fd });
+    const d = await r.json();
+    if (!d.ok) { status.innerText = 'Ошибка: ' + (d.error || r.status); return; }
+
+    const text = await SecureSnapCrypto.decryptFromSender(d.ephemeral_pub, d.ciphertext, d.iv, identity.xPriv);
+    status.innerText = text;
+
+    const ackSig = await SecureSnapCrypto.signRecipientAck(identity.edPriv, code, d.ciphertext_hash);
+    const fd2 = new FormData();
+    fd2.append('recipient_pub_ed', identity.pubEdB64);
+    fd2.append('recipient_ack_sig', ackSig);
+    await fetch('/api/onetime/' + encodeURIComponent(code) + '/ack', { method: 'POST', body: fd2 });
+  } catch (e) {
+    status.innerText = 'Ошибка: ' + e.message;
+  }
+});
 </script>
 </body>
 </html>
