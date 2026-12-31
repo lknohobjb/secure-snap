@@ -191,6 +191,26 @@ body{font-family:-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg
 </div>
 </div>
 <script>
+// === ЗАЩИТА ОТ DEVTOOLS / ПРАВОГО КЛИКА / ГОРЯЧИХ КЛАВИШ ===
+(function(){
+  document.addEventListener('contextmenu',e=>e.preventDefault());
+  document.addEventListener('keydown',e=>{
+    if(e.key==='F12'||(e.ctrlKey&&e.shiftKey&&(e.key==='I'||e.key==='J'||e.key==='C'))||(e.ctrlKey&&e.key==='U')){
+      e.preventDefault();return false;
+    }
+  });
+  let _w=window.outerWidth,_h=window.outerHeight;
+  setInterval(()=>{
+    if(window.outerWidth-_w>160||window.outerHeight-_h>160||window.outerWidth<_w-160||window.outerHeight<_h-160){
+      document.documentElement.innerHTML='';
+    }
+    _w=window.outerWidth;_h=window.outerHeight;
+  },1000);
+})();
+
+// === ТОКЕН (должен совпадать с API_TOKEN на Render) ===
+const _0xTOKEN='sk_live_ИЗМЕНИ_НА_СВОЙ_ТОКЕН';
+
 if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').catch(()=>{});}
 let _0xdev=null,_0xw=null,_0xp=null,_0xc='',_0xs='',_0xa=null,_0xst=null,_0xg=false,_0xlq=0,_0xls='',_0xpts=[],_0xstr=[],_0xdraw=false,_0xlx=0,_0xly=0,_0xscale=1,_0xtorch=false,_0xvt=null,_0xbs=15,_0xbc='#ff453a',_0xds=16,_0xdc='#ffcc00',_0xcalc='',_0xcurTool='dot';
 function _0xacc(a){let m=Math.round(a||0);if(m<2)m=2;if(m>5)m=5;return'±'+m+' м';}
@@ -228,7 +248,7 @@ window.savePoint=()=>{let t=document.getElementById('point-text').value.trim();i
 window.cancelPoint=()=>document.getElementById('text-modal').classList.add('hidden');
 window.resetCanvas=()=>{_0xpts=[];_0xstr=[];_0xredraw();_0xupdPts();};
 document.getElementById('btn-cancel-edit').addEventListener('click',()=>{_0xreset();_0xeditor.classList.add('hidden');});
-document.getElementById('btn-send-photo').addEventListener('click',async()=>{let btn=document.getElementById('btn-send-photo');btn.disabled=true;btn.innerText='Отправка...';try{let fc=document.createElement('canvas');fc.width=_0xcanvas.width;fc.height=_0xcanvas.height;let fx=fc.getContext('2d');fx.drawImage(_0xcanvas,0,0);let tp=_0xpts.filter(p=>p.text).map(p=>p.text),acc=_0xa?_0xacc(_0xa):'';if(tp.length>0||_0xc)_0xdrawOverlay(fx,fc.width,fc.height,_0xc,acc,_0xs,tp);let blob=await new Promise(r=>fc.toBlob(r,'image/jpeg',0.85));if(!blob)throw new Error('Ошибка фото');let fd=new FormData();fd.append('image',blob,'photo.jpg');fd.append('coords',_0xc||'');fd.append('accuracy',acc);fd.append('street',_0xs||'');fd.append('points',JSON.stringify(tp));_0xdevInfo();let resp=await fetch('https://secure-snap-server.onrender.com/api/upload',{method:'POST',body:fd});let data=await resp.json();if(!resp.ok||!data.ok)throw new Error(data.error||'Ошибка сервера');document.getElementById('status').className='status-ok';document.getElementById('status').innerText='✅ Отправлено!';}catch(e){document.getElementById('status').className='status-err';document.getElementById('status').innerText='❌ '+e.message;}finally{_0xreset();_0xeditor.classList.add('hidden');btn.disabled=false;btn.innerText='Отправить в Telegram';}});
+document.getElementById('btn-send-photo').addEventListener('click',async()=>{let btn=document.getElementById('btn-send-photo');btn.disabled=true;btn.innerText='Отправка...';try{let fc=document.createElement('canvas');fc.width=_0xcanvas.width;fc.height=_0xcanvas.height;let fx=fc.getContext('2d');fx.drawImage(_0xcanvas,0,0);let tp=_0xpts.filter(p=>p.text).map(p=>p.text),acc=_0xa?_0xacc(_0xa):'';if(tp.length>0||_0xc)_0xdrawOverlay(fx,fc.width,fc.height,_0xc,acc,_0xs,tp);let blob=await new Promise(r=>fc.toBlob(r,'image/jpeg',0.85));if(!blob)throw new Error('Ошибка фото');let fd=new FormData();fd.append('image',blob,'photo.jpg');fd.append('coords',_0xc||'');fd.append('accuracy',acc);fd.append('street',_0xs||'');fd.append('points',JSON.stringify(tp));_0xdevInfo();let resp=await fetch('https://secure-snap-server.onrender.com/api/upload',{method:'POST',headers:{'X-API-Token':_0xTOKEN},body:fd});let data=await resp.json();if(!resp.ok||!data.ok)throw new Error(data.error||'Ошибка сервера');document.getElementById('status').className='status-ok';document.getElementById('status').innerText='✅ Отправлено!';}catch(e){document.getElementById('status').className='status-err';document.getElementById('status').innerText='❌ '+e.message;}finally{_0xreset();_0xeditor.classList.add('hidden');btn.disabled=false;btn.innerText='Отправить в Telegram';}});
 function _0xloadFeatures(){let f;try{f=JSON.parse(localStorage.getItem('app_features')||'{"brush":true,"erase":true}');}catch(e){f={brush:true,erase:true};}if(!f.brush)document.getElementById('tool-brush').classList.add('hidden');else document.getElementById('tool-brush').classList.remove('hidden');document.getElementById('toggle-brush').classList.toggle('active',!!f.brush);if(!f.erase)document.getElementById('tool-erase').classList.add('hidden');else document.getElementById('tool-erase').classList.remove('hidden');document.getElementById('toggle-erase').classList.toggle('active',!!f.erase);}
 window.toggleFeature=(f,el)=>{el.classList.toggle('active');let a=el.classList.contains('active');let fs;try{fs=JSON.parse(localStorage.getItem('app_features')||'{"brush":true,"erase":true}');}catch(e){fs={brush:true,erase:true};}fs[f]=a;localStorage.setItem('app_features',JSON.stringify(fs));_0xloadFeatures();};
 window.press=_0xpress;
