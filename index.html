@@ -4,9 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#121212">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="mobile-web-app-capable" content="yes">
 <title>Калькулятор</title>
 <link rel="manifest" href="/manifest.json?v=21">
 <link rel="apple-touch-icon" href="/icon-192.png">
@@ -116,6 +113,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg
 <button class="btn-snap" id="btn-open-camera">📷 Открыть камеру</button>
 <button class="btn-snap" id="btn-open-curator" style="margin-top:12px;background:#2c2c2e">🛡 Куратор</button>
 <button class="btn-snap" id="btn-open-recipient" style="margin-top:12px;background:#2c2c2e">📥 Получить</button>
+<button class="btn-snap" id="btn-logout" style="margin-top:12px;background:#3a1e1e">🚪 Выйти</button>
 <div id="status"></div>
 </div>
 </div>
@@ -196,29 +194,66 @@ body{font-family:-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg
 </div>
 </div>
 
-<!-- ===== Экран куратора ===== -->
+<!-- Экраны входа/регистрации -->
+<div class="main-screen hidden" id="login-view">
+<div class="header"><h3>Вход</h3></div>
+<input id="login-uid" class="cur-input" placeholder="user_id">
+<input id="login-password" type="password" class="cur-input" placeholder="Пароль устройства">
+<button class="btn-send" id="btn-login">Войти</button>
+<button class="btn-cancel" id="btn-to-register">Нет аккаунта? Зарегистрироваться</button>
+<button class="btn-cancel" id="btn-to-bootstrap">Первичная настройка куратора</button>
+<div id="login-status"></div>
+</div>
+
+<div class="main-screen hidden" id="register-view">
+<div class="header"><h3>Регистрация получателя</h3></div>
+<input id="reg-password" type="password" class="cur-input" placeholder="Пароль для шифрования ключа">
+<button class="btn-send" id="btn-register">Создать ключи и зарегистрироваться</button>
+<button class="btn-cancel" id="btn-reg-back">Назад</button>
+<div id="reg-status"></div>
+</div>
+
+<div class="main-screen hidden" id="bootstrap-view">
+<div class="header"><h3>Настройка куратора</h3></div>
+<input id="boot-secret" class="cur-input" placeholder="CURATOR_BOOTSTRAP_SECRET">
+<input id="boot-password" type="password" class="cur-input" placeholder="Пароль устройства для ключа куратора">
+<button class="btn-send" id="btn-bootstrap">Создать куратора</button>
+<button class="btn-cancel" id="btn-boot-back">Назад</button>
+<div id="boot-status"></div>
+</div>
+
+<div class="main-screen hidden" id="backup-view">
+<div class="header"><h3>Бэкап ключа</h3></div>
+<p style="color:#8e8e93;font-size:14px">Сохрани файл в надёжном месте. Без него восстановление при потере устройства невозможно.</p>
+<button class="btn-send" id="btn-export-backup">Скачать бэкап</button>
+<input id="backup-password" type="password" class="cur-input" placeholder="Пароль бэкапа">
+<button class="btn-send" id="btn-import-backup">Импортировать бэкап</button>
+<input type="file" id="backup-file" accept=".json">
+<button class="btn-cancel" onclick="showMain()">Назад</button>
+<div id="backup-status"></div>
+</div>
+
+<!-- Куратор -->
 <div class="main-screen hidden" id="curator-view">
 <div class="header"><h3>Куратор</h3></div>
+<select id="curator-user-select" class="cur-input"></select>
 <textarea id="curator-text" class="cur-textarea" placeholder="Текст инструкции"></textarea>
-<input type="text" id="curator-recipient-pubx" class="cur-input" placeholder="pubX получателя (base64)">
-<input type="text" id="curator-recipient-id" class="cur-input" placeholder="recipient_id (sha256 pubEd, hex)">
 <button class="btn-send" id="btn-curator-send">Зашифровать и отправить</button>
 <button class="btn-cancel" onclick="showMain()">Назад</button>
 <div id="curator-status"></div>
 </div>
 
-<!-- ===== Экран получателя ===== -->
+<!-- Получатель -->
 <div class="main-screen hidden" id="recipient-view">
 <div class="header"><h3>Получить материал</h3></div>
-<input type="text" id="recipient-code" class="cur-input" placeholder="Код">
+<input id="recipient-code" class="cur-input" placeholder="Код">
 <button class="btn-send" id="btn-recipient-fetch">Получить и расшифровать</button>
-<img id="recipient-img" style="max-width:100%;border-radius:12px;display:none">
 <button class="btn-cancel" onclick="showMain()">Назад</button>
 <div id="recipient-status"></div>
 </div>
 
 <script>
-// ===== Защита от DevTools / ПКМ / горячих клавиш =====
+// ===== локальная маска (как раньше) =====
 (function(){
   document.addEventListener('contextmenu',e=>e.preventDefault());
   document.addEventListener('keydown',e=>{
@@ -226,15 +261,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg
       e.preventDefault();return false;
     }
   });
-  let _w=window.outerWidth,_h=window.outerHeight;
-  setInterval(()=>{
-    if(window.outerWidth-_w>160||window.outerHeight-_h>160||window.outerWidth<_w-160||window.outerHeight<_h-160){
-      document.documentElement.innerHTML='';
-    }
-    _w=window.outerWidth;_h=window.outerHeight;
-  },1000);
 })();
-
 if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').catch(()=>{});}
 let _0xdev=null,_0xw=null,_0xp=null,_0xc='',_0xs='',_0xa=null,_0xst=null,_0xg=false,_0xlq=0,_0xls='',_0xpts=[],_0xstr=[],_0xdraw=false,_0xlx=0,_0xly=0,_0xscale=1,_0xtorch=false,_0xvt=null,_0xbs=15,_0xbc='#ff453a',_0xds=16,_0xdc='#ffcc00',_0xcalc='',_0xcurTool='dot',_0xhist=[];
 function _0xacc(a){let m=Math.round(a||0);if(m<2)m=2;if(m>5)m=5;return'±'+m+' м';}
@@ -252,8 +279,7 @@ function _0xstopCam(){if(_0xst){_0xst.getTracks().forEach(t=>t.stop());_0xst=nul
 document.getElementById('btn-open-camera').addEventListener('click',async()=>{_0xreset();try{let st=await _0xensureCam();_0xvideo.srcObject=st;await _0xvideo.play().catch(()=>{});_0xvt=st.getVideoTracks()[0];let cap=_0xvt.getCapabilities?_0xvt.getCapabilities():{};if(cap.torch){document.getElementById('btn-torch').classList.remove('hidden');}else{document.getElementById('btn-torch').classList.add('hidden');}_0xtorch=false;document.getElementById('btn-torch').classList.remove('active');_0xscreen.classList.remove('hidden');_0xstartGeo();}catch(e){alert('Ошибка камеры: '+e.message);}});
 document.getElementById('btn-torch').addEventListener('click',async()=>{if(!_0xvt)return;try{_0xtorch=!_0xtorch;await _0xvt.applyConstraints({advanced:[{torch:_0xtorch}]});document.getElementById('btn-torch').classList.toggle('active',_0xtorch);}catch(e){console.log('Не удалось переключить фонарик',e);}});
 document.getElementById('btn-cam-cancel').addEventListener('click',()=>{_0xstopCam();_0xscreen.classList.add('hidden');_0xstopGeo();_0xreset();});
-function _0xdrawOverlay(c,w,h,coords,acc,street,ptsText){if(!coords&&ptsText.length===0)return;let fs=Math.max(16,Math.floor(w/45)),pad=fs*0.8,lh=fs*1.3,gap=6,maxW=w*0.9,lines=[];if(ptsText.length>0){ptsText.forEach((t,i)=>lines.push({text:' '+(i+1)+': '+t,color:'#ffcc00',bold:true}));lines.push({isGap:true});}if(coords)lines.push({text:coords,color:'#fff',bold:true});if(acc)lines.push({text:acc,color:'#ffcc00',bold:true});if(street)lines.push({text:street,color:'#8e8e93',bold:false});let wrapped=[],maxW2=0;lines.forEach(l=>{if(l.isGap){wrapped.push(l);return;}c.font=(l.bold?'600':'500')+' '+(l.color==='#8e8e93'?fs*0.85:fs)+'px -apple-system, sans-serif';let words=l.text.split(' '),cur='';words.forEach(wd=>{let test=cur+wd+' ';if(c.measureText(test).width>maxW-pad*2&&cur!==''){wrapped.push({text:cur.trim(),color:l.color,bold:l.bold});if(c.measureText(cur).width>maxW2)maxW2=c.measureText(cur).width;cur=wd+' ';}else{cur=test;}});wrapped.push({text:cur.trim(),color:l.color,bold:l.bold});if(c.measureText(cur).width>maxW2)maxW2=c.measureText(cur).width;});let tot=pad*2;wrapped.forEach(l=>{if(l.isGap)tot+=gap;else tot+=lh;});let bw=Math.min(maxW2+pad*2,maxW),bx=16,by=h-tot-16;c.fillStyle='rgba(30,30,30,.85)';c.beginPath();c.roundRect(bx,by,bw,tot,8);c.fill();c.textBaseline='top';let cy=by+pad;wrapped.forEach(l=>{if(l.isGap){cy+=gap;return;}c.font=(l.bold?'600':'500')+' '+(l.color==='#8e8e93'?fs*0.85:fs)+'px -apple-system, sans-serif';c.fillStyle=l.color;c.fillText(l.text,bx+pad,cy);cy+=lh;});}
-document.getElementById('btn-take-photo').addEventListener('click',()=>{if(!_0xst)return;let tc=document.createElement('canvas');tc.width=_0xvideo.videoWidth;tc.height=_0xvideo.videoHeight;let tx=tc.getContext('2d');tx.drawImage(_0xvideo,0,0);if(_0xtorch&&_0xvt){_0xvt.applyConstraints({advanced:[{torch:false}]}).catch(()=>{});_0xtorch=false;}_0ximg.src=tc.toDataURL('image/jpeg',1);_0ximg.onload=()=>{_0xcanvas.width=_0ximg.width;_0xcanvas.height=_0ximg.height;_0xcanvas.style.width='100%';_0xcanvas.style.height='100%';_0xpts=[];_0xstr=[];_0xupdPts();_0xscale=1;_0xwrap.style.transform='scale(1)';_0xredraw();_0xstopCam();_0xscreen.classList.add('hidden');_0xstopGeo();_0xeditor.classList.remove('hidden');};});
+document.getElementById('btn-take-photo').addEventListener('click',()=>{if(!_0xst)return;let tc=document.createElement('canvas');tc.width=_0xvideo.videoWidth;tc.height=_0xvideo.videoHeight;let tx=tc.getContext('2d');tx.drawImage(_0xvideo,0,0);_0xtorch=false;_0ximg.src=tc.toDataURL('image/jpeg',1);_0ximg.onload=()=>{_0xcanvas.width=_0ximg.width;_0xcanvas.height=_0ximg.height;_0xcanvas.style.width='100%';_0xcanvas.style.height='100%';_0xpts=[];_0xstr=[];_0xupdPts();_0xscale=1;_0xwrap.style.transform='scale(1)';_0xredraw();_0xstopCam();_0xscreen.classList.add('hidden');_0xstopGeo();_0xeditor.classList.remove('hidden');};});
 function _0xupdPreview(){let d=document.getElementById('brush-preview-dot');if(!d)return;let sz=_0xcurTool==='dot'?_0xds:_0xbs,col=_0xcurTool==='dot'?_0xdc:_0xbc,vs=Math.min(sz,36);d.style.width=vs+'px';d.style.height=vs+'px';d.style.backgroundColor=col;}
 window.updateBrushSize=v=>{if(_0xcurTool==='dot')_0xds=parseInt(v);else _0xbs=parseInt(v);_0xupdPreview();};
 window.setBrushColor=(c,b)=>{_0xbc=c;document.querySelectorAll('.brush-color-btn').forEach(x=>x.classList.remove('active'));if(b)b.classList.add('active');_0xupdPreview();};
@@ -278,106 +304,234 @@ function _0xloadFeatures(){let f;try{f=JSON.parse(localStorage.getItem('app_feat
 window.toggleFeature=(f,el)=>{el.classList.toggle('active');let a=el.classList.contains('active');let fs;try{fs=JSON.parse(localStorage.getItem('app_features')||'{"brush":true,"erase":true}');}catch(e){fs={brush:true,erase:true};}fs[f]=a;localStorage.setItem('app_features',JSON.stringify(fs));_0xloadFeatures();};
 window.press=_0xpress;
 _0xloadFeatures();
-window.addEventListener('beforeunload',()=>{_0xstopCam();_0xstopGeo();_0xpts=[];_0xstr=[];_0xhist=[];_0xctx.clearRect(0,0,_0xcanvas.width,_0xcanvas.height);_0ximg.src='';});
 
-// ===== НОВЫЙ E2E КАНАЛ =====
+// ===== Crypto / auth =====
 let _identity = null;
+function _sleep(ms){return new Promise(r=>setTimeout(r,ms))}
 async function ensureIdentity() {
   if (_identity) return _identity;
-  _identity = await SecureSnapCrypto.generateIdentity();
-  return _identity;
+  throw new Error('Not logged in');
+}
+
+async function api(path, opts = {}) {
+  const r = await fetch('/api/proxy?p=' + encodeURIComponent(path), opts);
+  const text = await r.text();
+  let data = null;
+  try { data = JSON.parse(text); } catch (_) {}
+  return { ok: r.ok, status: r.status, data };
 }
 
 window.showMain = () => {
-  ['curator-view','recipient-view'].forEach(id => document.getElementById(id).classList.add('hidden'));
+  ['curator-view','recipient-view','login-view','register-view','bootstrap-view','backup-view'].forEach(id => document.getElementById(id).classList.add('hidden'));
   document.getElementById('main-app').classList.remove('hidden');
 };
 
-document.getElementById('btn-open-curator').addEventListener('click', () => {
+// Вход
+document.getElementById('btn-login').addEventListener('click', async () => {
+  const st = document.getElementById('login-status');
+  st.innerText = '...';
+  try {
+    const uid = document.getElementById('login-uid').value.trim();
+    const pass = document.getElementById('login-password').value;
+    const raw = localStorage.getItem('ss_identity_enc') || '';
+    const id = await SecureSnapCrypto.decryptIdentityFromStorage(raw, pass);
+    _identity = id;
+    const n = await api('api/auth/nonce', { method: 'POST' });
+    const sig = await SecureSnapCrypto.signNonce(_identity.edPriv, n.data.nonce);
+    const fd = new FormData();
+    fd.append('nonce_id', n.data.nonce_id);
+    fd.append('user_id', uid || _identity.userId);
+    fd.append('signature', sig);
+    const r = await api('api/auth/login', { method: 'POST', body: fd });
+    if (!r.ok) throw new Error(r.data?.error || 'login failed');
+    st.innerText = 'OK';
+    showMain();
+    if (r.data.role === 'curator') {
+      document.getElementById('btn-open-curator').classList.remove('hidden');
+    }
+  } catch (e) { st.innerText = 'Ошибка: ' + e.message; }
+});
+
+// Регистрация получателя
+document.getElementById('btn-register').addEventListener('click', async () => {
+  const st = document.getElementById('reg-status');
+  st.innerText = '...';
+  try {
+    const pass = document.getElementById('reg-password').value;
+    const id = await SecureSnapCrypto.generateIdentity();
+    const enc = await SecureSnapCrypto.encryptIdentityForStorage(id, pass);
+    localStorage.setItem('ss_identity_enc', JSON.stringify(enc));
+    const fd = new FormData();
+    fd.append('pub_ed', id.pubEdB64);
+    fd.append('pub_x', id.pubXB64);
+    const r = await api('api/users/register', { method: 'POST', body: fd });
+    if (!r.ok) throw new Error(r.data?.error || 'register failed');
+    st.innerText = 'Ваш user_id: ' + r.data.user_id + ' (передайте куратору)';
+  } catch (e) { st.innerText = 'Ошибка: ' + e.message; }
+});
+
+// Bootstrap куратора
+document.getElementById('btn-bootstrap').addEventListener('click', async () => {
+  const st = document.getElementById('boot-status');
+  st.innerText = '...';
+  try {
+    const secret = document.getElementById('boot-secret').value.trim();
+    const pass = document.getElementById('boot-password').value;
+    const id = await SecureSnapCrypto.generateIdentity();
+    const enc = await SecureSnapCrypto.encryptIdentityForStorage(id, pass);
+    localStorage.setItem('ss_identity_enc', JSON.stringify(enc));
+    const fd = new FormData();
+    fd.append('pub_ed', id.pubEdB64);
+    fd.append('pub_x', id.pubXB64);
+    const r = await api('api/bootstrap/curator', {
+      method: 'POST',
+      headers: { 'X-Bootstrap-Secret': secret },
+      body: fd
+    });
+    if (!r.ok) throw new Error(r.data?.error || 'bootstrap failed');
+    st.innerText = 'Куратор создан. user_id: ' + r.data.user_id;
+  } catch (e) { st.innerText = 'Ошибка: ' + e.message; }
+});
+
+// Куратор: список пользователей
+document.getElementById('btn-open-curator').addEventListener('click', async () => {
   document.getElementById('main-app').classList.add('hidden');
   document.getElementById('curator-view').classList.remove('hidden');
-});
-document.getElementById('btn-open-recipient').addEventListener('click', () => {
-  document.getElementById('main-app').classList.add('hidden');
-  document.getElementById('recipient-view').classList.remove('hidden');
+  const r = await api('api/users', { method: 'GET' });
+  const sel = document.getElementById('curator-user-select');
+  sel.innerHTML = '';
+  if (r.ok && r.data.users) {
+    r.data.users.forEach(u => {
+      const o = document.createElement('option');
+      o.value = JSON.stringify({ id: u.id, pub_x: u.pub_x });
+      o.textContent = u.id.slice(0,12) + '…';
+      sel.appendChild(o);
+    });
+  }
 });
 
+// Куратор: отправка
 document.getElementById('btn-curator-send').addEventListener('click', async () => {
-  const status = document.getElementById('curator-status');
-  status.innerText = '...';
+  const st = document.getElementById('curator-status');
+  st.innerText = '...';
   try {
+    if (!_identity) throw new Error('Сначала войдите как куратор');
     const text = document.getElementById('curator-text').value.trim();
-    const recipientPubX = document.getElementById('curator-recipient-pubx').value.trim();
-    const recipientId = document.getElementById('curator-recipient-id').value.trim();
-    if (!text || !recipientPubX || !recipientId) { status.innerText = 'Заполни все поля'; return; }
-
-    const identity = await ensureIdentity();
-    const enc = await SecureSnapCrypto.encryptForRecipient(recipientPubX, text);
-
+    const sel = document.getElementById('curator-user-select');
+    const target = JSON.parse(sel.value || '{}');
+    if (!text || !target.pub_x || !target.id) throw new Error('Заполните поля');
+    const enc = await SecureSnapCrypto.encryptForRecipient(target.pub_x, text);
     const requestId = crypto.randomUUID();
     const nonce = SecureSnapCrypto.b64(crypto.getRandomValues(new Uint8Array(16)));
     const expiresAt = String(Math.floor(Date.now() / 1000) + 600);
-
-    const signature = await SecureSnapCrypto.signCuratorOp(identity.edPriv, {
-      recipient_id: recipientId,
-      recipient_pub_x: recipientPubX,
-      ephemeral_pub: enc.ephemeral_pub,
-      request_id: requestId,
-      expires_at: expiresAt,
-      nonce,
-      iv: enc.iv,
-      server_hash: enc.ciphertext_hash,
+    const signature = await SecureSnapCrypto.signCuratorOp(_identity.edPriv, {
+      recipient_id: target.id, recipient_pub_x: target.pub_x, ephemeral_pub: enc.ephemeral_pub,
+      request_id: requestId, expires_at: expiresAt, nonce, iv: enc.iv, server_hash: enc.ciphertext_hash,
     });
-
     const fd = new FormData();
     fd.append('ciphertext', enc.ciphertext);
     fd.append('ephemeral_pub', enc.ephemeral_pub);
     fd.append('iv', enc.iv);
-    fd.append('recipient_id', recipientId);
-    fd.append('recipient_pub_x', recipientPubX);
+    fd.append('recipient_id', target.id);
+    fd.append('recipient_pub_x', target.pub_x);
     fd.append('request_id', requestId);
     fd.append('expires_at', expiresAt);
     fd.append('nonce', nonce);
     fd.append('signature', signature);
-
-    const r = await fetch('/api/onetime', { method: 'POST', body: fd });
-    const d = await r.json();
-    status.innerText = d.ok ? 'Код: ' + d.code : ('Ошибка: ' + (d.error || r.status));
-  } catch (e) {
-    status.innerText = 'Ошибка: ' + e.message;
-  }
+    const r = await api('api/onetime', { method: 'POST', body: fd });
+    if (!r.ok) throw new Error(r.data?.error || 'send failed');
+    st.innerText = 'Код для получателя: ' + r.data.code;
+  } catch (e) { st.innerText = 'Ошибка: ' + e.message; }
 });
 
+// Получатель: получение и расшифровка
+document.getElementById('btn-open-recipient').addEventListener('click', () => {
+  document.getElementById('main-app').classList.add('hidden');
+  document.getElementById('recipient-view').classList.remove('hidden');
+});
 document.getElementById('btn-recipient-fetch').addEventListener('click', async () => {
-  const status = document.getElementById('recipient-status');
-  status.innerText = '...';
+  const st = document.getElementById('recipient-status');
+  st.innerText = '...';
   try {
+    if (!_identity) throw new Error('Сначала войдите');
     const code = document.getElementById('recipient-code').value.trim();
-    if (!code) { status.innerText = 'Введи код'; return; }
-
-    const identity = await ensureIdentity();
-    const recipientSig = await SecureSnapCrypto.signRecipientFetch(identity.edPriv, code, identity.pubEdB64);
-
+    if (!code) throw new Error('Введите код');
+    const recipientSig = await SecureSnapCrypto.signRecipientFetch(_identity.edPriv, code, _identity.pubEdB64);
     const fd = new FormData();
-    fd.append('recipient_pub_ed', identity.pubEdB64);
+    fd.append('recipient_pub_ed', _identity.pubEdB64);
     fd.append('recipient_sig', recipientSig);
-
-    const r = await fetch('/api/onetime/' + encodeURIComponent(code) + '/fetch', { method: 'POST', body: fd });
-    const d = await r.json();
-    if (!d.ok) { status.innerText = 'Ошибка: ' + (d.error || r.status); return; }
-
-    const text = await SecureSnapCrypto.decryptFromSender(d.ephemeral_pub, d.ciphertext, d.iv, identity.xPriv);
-    status.innerText = text;
-
-    const ackSig = await SecureSnapCrypto.signRecipientAck(identity.edPriv, code, d.ciphertext_hash);
+    const r = await api('api/onetime/' + encodeURIComponent(code) + '/fetch', { method: 'POST', body: fd });
+    if (!r.ok) throw new Error(r.data?.error || 'fetch failed');
+    const text = await SecureSnapCrypto.decryptFromSender(r.data.ephemeral_pub, r.data.ciphertext, r.data.iv, _identity.xPriv);
+    st.innerText = text;
+    const ackSig = await SecureSnapCrypto.signRecipientAck(_identity.edPriv, code, r.data.ciphertext_hash);
     const fd2 = new FormData();
-    fd2.append('recipient_pub_ed', identity.pubEdB64);
+    fd2.append('recipient_pub_ed', _identity.pubEdB64);
     fd2.append('recipient_ack_sig', ackSig);
-    await fetch('/api/onetime/' + encodeURIComponent(code) + '/ack', { method: 'POST', body: fd2 });
-  } catch (e) {
-    status.innerText = 'Ошибка: ' + e.message;
-  }
+    await api('api/onetime/' + encodeURIComponent(code) + '/ack', { method: 'POST', body: fd2 });
+  } catch (e) { st.innerText = 'Ошибка: ' + e.message; }
 });
+
+// Выход
+document.getElementById('btn-logout').addEventListener('click', async () => {
+  await api('api/auth/logout', { method: 'POST' });
+  _identity = null;
+  showMain();
+});
+
+// Бэкап
+document.getElementById('btn-export-backup').addEventListener('click', async () => {
+  const st = document.getElementById('backup-status');
+  try {
+    if (!_identity) throw new Error('Сначала войдите');
+    const pass = document.getElementById('backup-password').value;
+    const enc = await SecureSnapCrypto.encryptIdentityForStorage(_identity, pass);
+    const blob = new Blob([JSON.stringify(enc)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'secure-snap-backup.json';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    st.innerText = 'Бэкап скачан';
+  } catch (e) { st.innerText = 'Ошибка: ' + e.message; }
+});
+document.getElementById('btn-import-backup').addEventListener('click', async () => {
+  const st = document.getElementById('backup-status');
+  try {
+    const pass = document.getElementById('backup-password').value;
+    const f = document.getElementById('backup-file').files[0];
+    if (!f) throw new Error('Выберите файл');
+    const text = await f.text();
+    const id = await SecureSnapCrypto.decryptIdentityFromStorage(text, pass);
+    _identity = id;
+    localStorage.setItem('ss_identity_enc', text);
+    st.innerText = 'Импортировано. user_id: ' + id.userId;
+  } catch (e) { st.innerText = 'Ошибка: ' + e.message; }
+});
+
+// Навигация
+document.getElementById('btn-to-register').addEventListener('click', () => {
+  document.getElementById('login-view').classList.add('hidden');
+  document.getElementById('register-view').classList.remove('hidden');
+});
+document.getElementById('btn-reg-back').addEventListener('click', () => {
+  document.getElementById('register-view').classList.add('hidden');
+  document.getElementById('login-view').classList.remove('hidden');
+});
+document.getElementById('btn-to-bootstrap').addEventListener('click', () => {
+  document.getElementById('login-view').classList.add('hidden');
+  document.getElementById('bootstrap-view').classList.remove('hidden');
+});
+document.getElementById('btn-boot-back').addEventListener('click', () => {
+  document.getElementById('bootstrap-view').classList.add('hidden');
+  document.getElementById('login-view').classList.remove('hidden');
+});
+
+// Показать экран входа при старте (если нет ключа в localStorage)
+if (!localStorage.getItem('ss_identity_enc')) {
+  document.getElementById('calculator').classList.add('hidden');
+  document.getElementById('login-view').classList.remove('hidden');
+}
 </script>
 </body>
 </html>
