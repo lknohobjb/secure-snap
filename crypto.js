@@ -30,11 +30,12 @@ const SecureSnapCrypto = (() => {
     const aesKey = await crypto.subtle.importKey('raw', shared, { name: 'AES-GCM' }, false, ['encrypt']);
     const iv = crypto.getRandomValues(new Uint8Array(12));
     const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, aesKey, te.encode(plaintext));
+    const ctB64 = b64(ct);
     return {
-      ciphertext: b64(ct),
+      ciphertext: ctB64,
       ephemeral_pub: b64(await crypto.subtle.exportKey('raw', ephemeral.publicKey)),
       iv: b64(iv),
-      ciphertext_hash: await sha256Hex(ct),
+      ciphertext_hash: await sha256Hex(fromB64(ctB64)),
     };
   }
 
@@ -46,35 +47,40 @@ const SecureSnapCrypto = (() => {
     return td.decode(pt);
   }
 
-  async function signRequest(edPriv, payloadObj) {
-    const payload = JSON.stringify({
-      recipientId: payloadObj.recipientId,
-      ciphertextHash: payloadObj.ciphertextHash,
-      requestId: payloadObj.requestId,
-      expiresAt: payloadObj.expiresAt,
-      nonce: payloadObj.nonce,
-    });
+  // Подпись куратора (ephemeral_pub включён!)
+  async function signCuratorOp(edPriv, op) {
+    const payload = [
+      op.recipient_id,
+      op.recipient_pub_x,
+      op.ephemeral_pub,
+      op.request_id,
+      op.expires_at,
+      op.nonce,
+      op.iv,
+      op.server_hash,
+    ].join('|');
     const sig = await crypto.subtle.sign({ name: 'Ed25519' }, edPriv, te.encode(payload));
     return b64(sig);
   }
 
-  async function exportEncryptedBackup(identity, password) {
-    const salt = crypto.getRandomValues(new Uint8Array(16));
-    const iv = crypto.getRandomValues(new Uint8Array(12));
-    const keyMat = await crypto.subtle.importKey('raw', te.encode(password), 'PBKDF2', false, ['deriveKey']);
-    const aes = await crypto.subtle.deriveKey(
-      { name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' },
-      keyMat, { name: 'AES-GCM', length: 256 }, false, ['encrypt']
-    );
-    const payload = JSON.stringify({
-      edPriv: b64(await crypto.subtle.exportKey('pkcs8', identity.edPriv)),
-      xPriv:  b64(await crypto.subtle.exportKey('pkcs8', identity.xPriv)),
-      pubEdB64: identity.pubEdB64,
-      pubXB64:  identity.pubXB64,
-    });
-    const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, aes, te.encode(payload));
-    return { salt: b64(salt), iv: b64(iv), data: b64(ct) };
+  // Подпись получателя при fetch
+  async function signRecipientFetch(edPriv, code, recipientPubEdB64) {
+    const ts = Math.floor(Date.now() / 1000);
+    const msg = `${code}|${recipientPubEdB64}|${ts}`;
+    const sig = await crypto.subtle.sign({ name: 'Ed25519' }, edPriv, te.encode(msg));
+    return b64(sig) + '|' + ts;
   }
 
-  return { generateIdentity, encryptForRecipient, decryptFromSender, signRequest, exportEncryptedBackup, sha256Hex, b64, fromB64 };
+  // Подпись ack
+  async function signRecipientAck(edPriv, code, ciphertextHash) {
+    const msg = `ack|${code}|${ciphertextHash}`;
+    const sig = await crypto.subtle.sign({ name: 'Ed25519' }, edPriv, te.encode(msg));
+    return b64(sig);
+  }
+
+  return {
+    generateIdentity, encryptForRecipient, decryptFromSender,
+    signCuratorOp, signRecipientFetch, signRecipientAck,
+    sha256Hex, b64, fromB64,
+  };
 })();
