@@ -15,7 +15,6 @@ export default async function handler(req, res) {
     return;
   }
 
-  // Собираем тело
   const chunks = [];
   for await (const c of req) chunks.push(c);
   const body = Buffer.concat(chunks);
@@ -25,12 +24,10 @@ export default async function handler(req, res) {
   if (req.headers["cookie"]) headers["cookie"] = req.headers["cookie"];
   if (req.headers["x-bootstrap-secret"]) headers["x-bootstrap-secret"] = req.headers["x-bootstrap-secret"];
 
-  // транспортный токен — только для /api/upload
   if (p === "api/upload" && process.env.RENDER_API_TOKEN) {
     headers["x-api-token"] = process.env.RENDER_API_TOKEN;
   }
 
-  // если p содержит query-строку (например, code=...)
   const targetUrl = `${base.replace(/\/+$/, "")}/${p.replace(/^\/+/, "")}`;
 
   try {
@@ -38,12 +35,12 @@ export default async function handler(req, res) {
       method: req.method,
       headers,
       body: req.method === "GET" || req.method === "HEAD" ? undefined : body,
+      duplex: "half", // <-- КЛЮЧЕВОЕ ИСПРАВЛЕНИЕ
     });
 
     const text = await up.text();
     res.status(up.status);
 
-    // пробрасываем set-cookie
     const setCookie = up.headers.get("set-cookie");
     if (setCookie) res.setHeader("set-cookie", setCookie);
     const ct = up.headers.get("content-type");
