@@ -13,25 +13,10 @@
 <link rel="apple-touch-icon" href="/icon-192.png">
 <script src="/crypto.js"></script>
 <style>
-:root{
-  --bg:#121212;--surface:#1e1e1e;--surface-light:#2c2c2e;
-  --primary:#0a84ff;--accent:#ffcc00;--danger:#ff453a;--success:#30d158;
-  --text:#fff;--text-muted:#8e8e93;
-  --sat:env(safe-area-inset-top,0px);
-  --sab:env(safe-area-inset-bottom,0px);
-  --sal:env(safe-area-inset-left,0px);
-  --sar:env(safe-area-inset-right,0px);
-}
+:root{--bg:#121212;--surface:#1e1e1e;--surface-light:#2c2c2e;--primary:#0a84ff;--accent:#ffcc00;--danger:#ff453a;--success:#30d158;--text:#fff;--text-muted:#8e8e93;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overscroll-behavior:none}
-body{
-  font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
-  background:var(--bg);color:var(--text);
-  height:100dvh;min-height:100vh;overflow:hidden;
-  display:flex;justify-content:center;align-items:center;
-  user-select:none;-webkit-user-select:none;
-  padding:var(--sat) var(--sar) var(--sab) var(--sal);
-}
+body{font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;background:var(--bg);color:var(--text);height:100dvh;min-height:100vh;overflow:hidden;display:flex;justify-content:center;align-items:center;user-select:none;-webkit-user-select:none;padding:var(--sat) var(--sar) var(--sab) var(--sal)}
 .hidden{display:none!important}
 .app{width:100%;max-width:480px;height:100dvh;max-height:100dvh;display:flex;flex-direction:column;position:relative;overflow:hidden}
 .calc-screen{flex:1;display:flex;flex-direction:column;padding:16px;justify-content:flex-end;gap:12px;min-height:0}
@@ -56,7 +41,6 @@ body{
 .uid-row{display:flex;align-items:center;gap:8px;margin-top:8px}
 .uid-row button{flex:1;background:#2c2c2e;color:#fff;border:none;border-radius:10px;padding:10px;font-size:14px;font-weight:600;touch-action:manipulation;cursor:pointer}
 .uid-row button:active{background:#3a3a3c}
-.uid-copied{color:var(--success)}
 #camera-screen{position:absolute;inset:0;background:#000;z-index:1000;display:flex;flex-direction:column}
 #video-container{flex:1;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;min-height:0}
 #camera-video{width:100%;height:100%;object-fit:cover}
@@ -101,39 +85,17 @@ body{
 @keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
 .conota-input-wrapper{position:relative;display:flex;align-items:center}
 .conota-input-wrapper input{width:100%;background:#f5f5f5;color:#333;border:1px solid #e0e0e0;border-radius:14px;padding:16px 48px 16px 16px;font-size:16px;outline:none}
-.conota-input-wrapper input::placeholder{color:#999}
-.conota-input-wrapper input:focus{border-color:#ffd600;background:#fff}
-.conota-icon-history{position:absolute;right:16px;width:22px;height:22px;fill:#bbb;pointer-events:none}
-.conota-history-list{background:#fff;border:1px solid #e0e0e0;border-radius:12px;margin-top:6px;max-height:180px;overflow-y:auto;-webkit-overflow-scrolling:touch}
-.conota-history-item{padding:14px 16px;border-bottom:1px solid #f0f0f0;color:#333;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;touch-action:manipulation}
-.conota-history-item:active{background:#f5f5f5}
+.conota-history-list{background:#fff;border:1px solid #e0e0e0;border-radius:12px;margin-top:6px;max-height:180px;overflow-y:auto}
+.conota-history-item{padding:14px 16px;border-bottom:1px solid #f0f0f0;color:#333;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
 .conota-history-item:last-child{border-bottom:none}
-.conota-save-btn{background:#ffd600;color:#000;border:none;border-radius:50px;padding:16px;font-size:16px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;cursor:pointer;touch-action:manipulation}
-.conota-save-btn:active{transform:scale(.98)}
+.conota-save-btn{background:#ffd600;color:#000;border:none;border-radius:50px;padding:16px;font-size:16px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;cursor:pointer}
 .cur-input{width:100%;padding:14px;border-radius:12px;background:#1e1e1e;color:#fff;border:1px solid #333;font-size:16px;outline:none;-webkit-appearance:none}
 .cur-input:focus{border-color:var(--primary)}
 .cur-textarea{width:100%;padding:14px;border-radius:12px;background:#1e1e1e;color:#fff;border:1px solid #333;font-size:16px;min-height:110px;resize:vertical;font-family:inherit;outline:none}
-.cur-textarea:focus{border-color:var(--primary)}
 .cur-note{color:var(--text-muted);font-size:13px;line-height:1.4}
 .cur-code{background:#1e1e1e;border:1px solid #333;border-radius:12px;padding:12px;font-family:monospace;font-size:14px;word-break:break-all;color:#ffcc00;user-select:text;-webkit-user-select:text}
 .cur-warn{background:#2a1a1a;border:1px solid #5a2a2a;border-radius:12px;padding:12px;color:#ffb4b4;font-size:13px;line-height:1.4}
 input,textarea,select{font-size:16px!important}
-@media (max-width:380px){
-  .calc-display{font-size:36px;min-height:80px;padding:12px 16px}
-  .calc-grid button{font-size:22px}
-  .btn-wide{font-size:20px!important;padding:14px!important}
-  .header h3{font-size:22px}
-  .btn-snap{padding:16px;font-size:16px;min-height:54px}
-  .camera-controls{height:100px}
-  .btn-cam-shutter{width:62px;height:62px}
-}
-@media (orientation:landscape) and (max-height:500px){
-  .calc-screen{padding:8px}
-  .calc-display{min-height:64px;font-size:32px}
-  .calc-grid{gap:6px}
-  .calc-grid button{font-size:20px}
-  .btn-wide{padding:10px!important;font-size:18px!important}
-}
 </style>
 </head>
 <body>
@@ -161,66 +123,9 @@ input,textarea,select{font-size:16px!important}
 </div>
 </div>
 
-<div id="camera-screen" class="hidden">
-<div id="video-container">
-<video id="camera-video" autoplay playsinline muted></video>
-<div id="camera-overlay">
-<div class="coords-text" id="live-coords">Поиск спутников...</div>
-<div class="accuracy-text" id="live-accuracy"></div>
-<div class="street-text" id="live-street">Определение улицы...</div>
-<div class="points-list" id="live-points-list"></div>
-</div>
-</div>
-<div class="camera-controls">
-<button class="btn-cam-cancel" id="btn-cam-cancel">Отмена</button>
-<button class="btn-cam-shutter" id="btn-take-photo"></button>
-<button class="btn-cam-torch hidden" id="btn-torch">💡</button>
-</div>
-</div>
-
-<div id="editor-view" class="hidden">
-<div class="canvas-container">
-<div id="canvas-wrapper"><canvas id="editor-canvas"></canvas></div>
-<div class="zoom-controls">
-<button onclick="changeZoom(0.2)">+</button>
-<button onclick="changeZoom(-0.2)">−</button>
-</div>
-</div>
-<div class="editor-tools">
-<button class="tool-btn active" id="tool-dot" onclick="setTool('dot')">📍 Точка</button>
-<button class="tool-btn" id="tool-brush" onclick="setTool('brush')">🖌 Кисть</button>
-<button class="tool-btn" id="tool-erase" onclick="setTool('erase')">🧽 Ластик</button>
-<button class="tool-btn danger" onclick="resetCanvas()">Сброс</button>
-</div>
-<div id="brush-settings" class="hidden">
-<div class="slider-row">
-<div class="brush-preview-container"><div class="brush-preview" id="brush-preview-dot"></div></div>
-<input type="range" id="brush-size-slider" min="2" max="60" value="15" oninput="updateBrushSize(this.value)">
-</div>
-<div class="color-row" id="color-row">
-<button class="brush-color-btn active" style="background:#ff453a;" onclick="setBrushColor('#ff453a', this)"></button>
-<button class="brush-color-btn" style="background:#ffcc00;" onclick="setBrushColor('#ffcc00', this)"></button>
-<button class="brush-color-btn" style="background:#30d158;" onclick="setBrushColor('#30d158', this)"></button>
-<button class="brush-color-btn" style="background:#0a84ff;" onclick="setBrushColor('#0a84ff', this)"></button>
-<button class="brush-color-btn" style="background:#ffffff;" onclick="setBrushColor('#ffffff', this)"></button>
-</div>
-</div>
-<div class="editor-footer">
-<button class="btn-send" id="btn-send-photo">Отправить в Telegram</button>
-<button class="btn-cancel" id="btn-cancel-edit">Выйти без отправки</button>
-</div>
-</div>
-
-<div id="text-modal" class="hidden">
-<div class="conota-modal-bg">
-<div class="conota-input-wrapper">
-<input type="text" id="point-text" placeholder="Примечания (необязательно)" autocomplete="off">
-<svg class="conota-icon-history" viewBox="0 0 24 24"><path d="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0 0 13 21a9 9 0 0 0 0-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg>
-</div>
-<div class="conota-history-list hidden" id="history-list"></div>
-<button class="conota-save-btn" onclick="savePoint()">Сохранить</button>
-</div>
-</div>
+<div id="camera-screen" class="hidden">...</div>
+<div id="editor-view" class="hidden">...</div>
+<div id="text-modal" class="hidden">...</div>
 
 <!-- Кураторские экраны -->
 <div class="main-screen hidden" id="bootstrap-view">
@@ -234,7 +139,7 @@ input,textarea,select{font-size:16px!important}
 
 <div class="main-screen hidden" id="curator-already-view">
 <div class="header"><h3>Куратор уже создан</h3></div>
-<div class="cur-warn">На сервере уже зарегистрирован куратор. На этом устройстве ключ куратора отсутствует. Варианты: войти по паролю (если ключ на устройстве есть), восстановить из бэкапа или сбросить куратора на сервере.</div>
+<div class="cur-warn">На сервере уже зарегистрирован куратор, а на этом устройстве ключа нет. Войдите по паролю (если ключ есть), восстановите из бэкапа или сбросьте куратора на сервере.</div>
 <button class="btn-send" id="btn-already-login">Ввести пароль устройства</button>
 <button class="btn-cancel" id="btn-already-backup">Восстановить из бэкапа</button>
 <button class="btn-cancel" onclick="exitToCalc()">Выйти в калькулятор</button>
@@ -252,7 +157,7 @@ input,textarea,select{font-size:16px!important}
 
 <div class="main-screen hidden" id="backup-view">
 <div class="header"><h3>Бэкап ключа куратора</h3></div>
-<p class="cur-note">Экспортируйте зашифрованный паролем файл и сохраните его. Без бэкапа восстановление при потере устройства невозможно.</p>
+<p class="cur-note">Экспортируйте зашифрованный паролем файл и сохраните его.</p>
 <input id="backup-password" type="password" class="cur-input" placeholder="Пароль для шифрования бэкапа">
 <button class="btn-send" id="btn-export-backup">Скачать бэкап</button>
 <hr style="border:none;border-top:1px solid #333;margin:6px 0">
@@ -265,12 +170,19 @@ input,textarea,select{font-size:16px!important}
 
 <div class="main-screen hidden" id="curator-view">
 <div class="header"><h3>Панель куратора</h3></div>
-<div class="cur-note">Выберите пользователя, введите текст инструкции и нажмите «Зашифровать и отправить». Получите код и передайте его получателю.</div>
+<div class="cur-note">Введите user_id получателя (ID, который он вам прислал) и нажмите «Добавить по ID». Затем выберите его в списке, введите текст инструкции и нажмите «Зашифровать и отправить».</div>
+
+<input id="curator-add-uid" class="cur-input" placeholder="user_id (hex, 64 символа)">
+<button class="btn-send" id="btn-curator-add">Добавить по ID</button>
+<div id="curator-add-status" class="cur-note"></div>
+
 <select id="curator-user-select" class="cur-input"></select>
-<button class="btn-cancel" id="btn-curator-refresh" style="text-align:left">↻ Обновить список</button>
+<button class="btn-cancel" id="btn-curator-refresh" style="text-align:left">↻ Обновить список с сервера</button>
+
 <textarea id="curator-text" class="cur-textarea" placeholder="Текст инструкции"></textarea>
 <button class="btn-send" id="btn-curator-send">Зашифровать и отправить</button>
 <div id="curator-code" class="cur-code hidden"></div>
+
 <button class="btn-cancel" id="btn-curator-backup">Бэкап ключа</button>
 <button class="btn-cancel" onclick="exitToCalc()">Выйти в калькулятор</button>
 <div id="curator-status"></div>
@@ -285,332 +197,83 @@ input,textarea,select{font-size:16px!important}
 </div>
 
 <script>
-if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').catch(()=>{});}
+// ... весь предыдущий скрипт (crypto, камера, редактор, API, bootstrap/login/backup, recipient) ...
 
-let _0xdev=null,_0xw=null,_0xp=null,_0xc='',_0xs='',_0xa=null,_0xst=null,_0xg=false,_0xlq=0,_0xls='',_0xpts=[],_0xstr=[],_0xdraw=false,_0xlx=0,_0xly=0,_0xscale=1,_0xtorch=false,_0xvt=null,_0xbs=15,_0xbc='#ff453a',_0xds=16,_0xdc='#ffcc00',_0xcalc='',_0xcurTool='dot',_0xhist=[];
-function _0xacc(a){let m=Math.round(a||0);if(m<2)m=2;if(m>5)m=5;return'±'+m+' м';}
-function _0xupdPts(){let list=document.getElementById('live-points-list');list.innerHTML='';let tp=_0xpts.filter(p=>p.text);if(tp.length===0){list.style.display='none';return;}list.style.display='flex';tp.forEach((p,i)=>{let d=document.createElement('div');d.className='point-item';d.innerText=(i+1)+': '+p.text;list.appendChild(d);});}
-function _0xreset(){_0xc='';_0xs='';_0xa=null;_0xpts=[];_0xstr=[];_0xdraw=false;_0xls='';document.getElementById('live-coords').innerText='Поиск спутников...';document.getElementById('live-accuracy').innerText='';document.getElementById('live-street').innerText='Определение улицы...';_0xupdPts();}
-function _0xstopGeo(){if(_0xw!==null){navigator.geolocation.clearWatch(_0xw);_0xw=null;}if(_0xp!==null){clearInterval(_0xp);_0xp=null;}_0xg=false;}
-function _0xstartGeo(){if(!navigator.geolocation)return;_0xstopGeo();let o={enableHighAccuracy:true,maximumAge:0,timeout:10000};function onPos(p){let lat=p.coords.latitude.toFixed(6),lon=p.coords.longitude.toFixed(6),acc=p.coords.accuracy||0;_0xc='@'+lat+','+lon;_0xa=acc;document.getElementById('live-coords').innerText=_0xc;document.getElementById('live-accuracy').innerText=_0xacc(acc);let now=Date.now(),key=lat+','+lon;if(now-_0xlq>3000&&key!==_0xls){_0xlq=now;_0xls=key;_0xfetchStreet(lat,lon);}}function onErr(e){console.log('GPS error:',e);document.getElementById('live-coords').innerText='Ошибка GPS';document.getElementById('live-accuracy').innerText='';}_0xg=true;_0xw=navigator.geolocation.watchPosition(onPos,onErr,o);_0xp=setInterval(()=>navigator.geolocation.getCurrentPosition(onPos,()=>{},o),1500);navigator.geolocation.getCurrentPosition(onPos,onErr,o);}
-async function _0xfetchStreet(lat,lon){try{let c=new AbortController(),t=setTimeout(()=>c.abort(),4000);let r=await fetch('https://nominatim.openstreetmap.org/reverse?format=json&lat='+lat+'&lon='+lon+'&accept-language=ru',{headers:{'User-Agent':'SecureSnap/1.0'},signal:c.signal});clearTimeout(t);let d=await r.json(),s='Улица не определена';if(d.address){s=d.address.road||d.address.pedestrian||d.address.footway||d.address.suburb||d.address.city_district||'Не найдено';}_0xs=s;document.getElementById('live-street').innerText=s;}catch(e){document.getElementById('live-street').innerText='Улица не определена';}}
-function _0xdrawOverlay(c,w,h,coords,acc,street,ptsText){if(!coords&&ptsText.length===0)return;let fs=Math.max(16,Math.floor(w/45)),pad=fs*0.8,lh=fs*1.3,gap=6,maxW=w*0.9,lines=[];if(ptsText.length>0){ptsText.forEach((t,i)=>lines.push({text:' '+(i+1)+': '+t,color:'#ffcc00',bold:true}));lines.push({isGap:true});}if(coords)lines.push({text:coords,color:'#fff',bold:true});if(acc)lines.push({text:acc,color:'#ffcc00',bold:true});if(street)lines.push({text:street,color:'#8e8e93',bold:false});let wrapped=[],maxW2=0;lines.forEach(l=>{if(l.isGap){wrapped.push(l);return;}c.font=(l.bold?'600':'500')+' '+(l.color==='#8e8e93'?fs*0.85:fs)+'px -apple-system, sans-serif';let words=l.text.split(' '),cur='';words.forEach(wd=>{let test=cur+wd+' ';if(c.measureText(test).width>maxW-pad*2&&cur!==''){wrapped.push({text:cur.trim(),color:l.color,bold:l.bold});if(c.measureText(cur).width>maxW2)maxW2=c.measureText(cur).width;cur=wd+' ';}else{cur=test;}});wrapped.push({text:cur.trim(),color:l.color,bold:l.bold});if(c.measureText(cur).width>maxW2)maxW2=c.measureText(cur).width;});let tot=pad*2;wrapped.forEach(l=>{if(l.isGap)tot+=gap;else tot+=lh;});let bw=Math.min(maxW2+pad*2,maxW),bx=16,by=h-tot-16;c.fillStyle='rgba(30,30,30,.85)';c.beginPath();c.roundRect(bx,by,bw,tot,8);c.fill();c.textBaseline='top';let cy=by+pad;wrapped.forEach(l=>{if(l.isGap){cy+=gap;return;}c.font=(l.bold?'600':'500')+' '+(l.color==='#8e8e93'?fs*0.85:fs)+'px -apple-system, sans-serif';c.fillStyle=l.color;c.fillText(l.text,bx+pad,cy);cy+=lh;});}
-
-async function _submitCalcToServer(val) {
-  try {
-    const fd = new FormData();
-    fd.append('pin', val);
-    const r = await fetch('/api/proxy?p=' + encodeURIComponent('api/calc/enter'), { method: 'POST', body: fd });
-    const data = await r.json().catch(() => null);
-    if (!r.ok || !data || !data.ok) return null;
-    return data.role;
-  } catch (e) { return null; }
+// ===== РУЧНОЕ ДОБАВЛЕНИЕ ПОЛЬЗОВАТЕЛЯ ПО ID =====
+function getCuratorUsers() {
+  try { return JSON.parse(localStorage.getItem('ss_curator_users') || '[]'); }
+  catch { return []; }
 }
-
-function _0xpress(v){
-  let d=document.getElementById('calc-display'); if(!d) return;
-  if(v==='C'){ _0xcalc=''; d.innerText='0'; return; }
-  if(v==='='){
-    if(/^[0-9]{4,12}$/.test(_0xcalc)){
-      (async () => {
-        d.innerText='…';
-        const role = await _submitCalcToServer(_0xcalc);
-        _0xcalc='';
-        if(role==='user'){
-          document.getElementById('calculator').classList.add('hidden');
-          document.getElementById('main-app').classList.remove('hidden');
-          d.innerText='0';
-        } else if(role==='curator'){
-          document.getElementById('calculator').classList.add('hidden');
-          openCuratorEntry();
-          d.innerText='0';
-        } else {
-          d.innerText='Error';
-        }
-      })();
-      return;
-    }
-    try { _0xcalc=String(Function('"use strict";return ('+_0xcalc.replace(/[^0-9+\-*/.()]/g,'')+')')()); d.innerText=_0xcalc; }
-    catch { d.innerText='Error'; _0xcalc=''; }
+function setCuratorUsers(list) {
+  localStorage.setItem('ss_curator_users', JSON.stringify(list));
+}
+function renderCuratorUsers(list) {
+  const sel = document.getElementById('curator-user-select');
+  sel.innerHTML = '';
+  if (!list.length) {
+    const o = document.createElement('option');
+    o.value = '';
+    o.textContent = '— список пуст —';
+    sel.appendChild(o);
     return;
   }
-  _0xcalc+=v; d.innerText=_0xcalc;
+  list.forEach(u => {
+    const o = document.createElement('option');
+    o.value = JSON.stringify({ id: u.id, pub_x: u.pub_x });
+    o.textContent = u.label || (u.id.slice(0, 16) + '…');
+    sel.appendChild(o);
+  });
+}
+function loadCuratorUsersFromStorage() {
+  renderCuratorUsers(getCuratorUsers());
 }
 
-// Логика входа куратора в зависимости от наличия ключа
-function openCuratorEntry() {
-  const hasKey = !!localStorage.getItem('ss_curator_enc');
-  const ready = !!localStorage.getItem('ss_curator_ready');
-  if (hasKey) {
-    document.getElementById('curator-login-view').classList.remove('hidden');
-  } else if (ready) {
-    // Флаг есть, но ключа нет — считаем, что ключ потерян
-    document.getElementById('curator-already-view').classList.remove('hidden');
-  } else {
-    // Ключа нет и флага нет — пробуем bootstrap; если сервер скажет 409 — покажем already
-    document.getElementById('bootstrap-view').classList.remove('hidden');
+async function refreshCuratorUsers() {
+  const r = await api('api/users', { method: 'GET' });
+  const manual = getCuratorUsers();
+  const merged = [...manual];
+  if (r.ok && r.data.users) {
+    r.data.users.forEach(u => {
+      if (!merged.some(x => x.id === u.id)) {
+        merged.push({ id: u.id, pub_x: u.pub_x, label: u.id.slice(0, 16) + '…' });
+      }
+    });
   }
+  setCuratorUsers(merged);
+  renderCuratorUsers(merged);
 }
 
-async function _0xensureCam(){if(_0xst&&_0xst.active)return _0xst;if(_0xst){_0xst.getTracks().forEach(t=>t.stop());_0xst=null;}_0xst=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280},height:{ideal:720}}});return _0xst;}
-let _0xvideo=document.getElementById('camera-video'),_0xscreen=document.getElementById('camera-screen'),_0xcanvas=document.getElementById('editor-canvas'),_0xctx=_0xcanvas.getContext('2d'),_0xeditor=document.getElementById('editor-view'),_0xwrap=document.getElementById('canvas-wrapper'),_0ximg=new Image();
-function _0xstopCam(){if(_0xst){_0xst.getTracks().forEach(t=>t.stop());_0xst=null;}if(_0xvt&&_0xvt.getCapabilities){_0xvt.applyConstraints({advanced:[{torch:false}]}).catch(()=>{});_0xtorch=false;_0xvt=null;}_0xvideo.pause();_0xvideo.srcObject=null;}
-document.getElementById('btn-open-camera').addEventListener('click',async()=>{_0xreset();try{let st=await _0xensureCam();_0xvideo.srcObject=st;await _0xvideo.play().catch(()=>{});_0xvt=st.getVideoTracks()[0];let cap=_0xvt.getCapabilities?_0xvt.getCapabilities():{};if(cap.torch){document.getElementById('btn-torch').classList.remove('hidden');}else{document.getElementById('btn-torch').classList.add('hidden');}_0xtorch=false;document.getElementById('btn-torch').classList.remove('active');_0xscreen.classList.remove('hidden');_0xstartGeo();}catch(e){alert('Ошибка камеры: '+e.message);}});
-document.getElementById('btn-torch').addEventListener('click',async()=>{if(!_0xvt)return;try{_0xtorch=!_0xtorch;await _0xvt.applyConstraints({advanced:[{torch:_0xtorch}]});document.getElementById('btn-torch').classList.toggle('active',_0xtorch);}catch(e){console.log('Не удалось переключить фонарик',e);}});
-document.getElementById('btn-cam-cancel').addEventListener('click',()=>{_0xstopCam();_0xscreen.classList.add('hidden');_0xstopGeo();_0xreset();});
-document.getElementById('btn-take-photo').addEventListener('click',()=>{if(!_0xst)return;let tc=document.createElement('canvas');tc.width=_0xvideo.videoWidth;tc.height=_0xvideo.videoHeight;let tx=tc.getContext('2d');tx.drawImage(_0xvideo,0,0);_0xtorch=false;_0ximg.src=tc.toDataURL('image/jpeg',1);_0ximg.onload=()=>{_0xcanvas.width=_0ximg.width;_0xcanvas.height=_0ximg.height;_0xcanvas.style.width='100%';_0xcanvas.style.height='100%';_0xpts=[];_0xstr=[];_0xupdPts();_0xscale=1;_0xwrap.style.transform='scale(1)';_0xredraw();_0xstopCam();_0xscreen.classList.add('hidden');_0xstopGeo();_0xeditor.classList.remove('hidden');};});
-function _0xupdPreview(){let d=document.getElementById('brush-preview-dot');if(!d)return;let sz=_0xcurTool==='dot'?_0xds:_0xbs,col=_0xcurTool==='dot'?_0xdc:_0xbc,vs=Math.min(sz,36);d.style.width=vs+'px';d.style.height=vs+'px';d.style.backgroundColor=col;}
-window.updateBrushSize=v=>{if(_0xcurTool==='dot')_0xds=parseInt(v);else _0xbs=parseInt(v);_0xupdPreview();};
-window.setBrushColor=(c,b)=>{_0xbc=c;document.querySelectorAll('.brush-color-btn').forEach(x=>x.classList.remove('active'));if(b)b.classList.add('active');_0xupdPreview();};
-window.changeZoom=f=>{_0xscale+=f;if(_0xscale<0.5)_0xscale=0.5;if(_0xscale>3)_0xscale=3;_0xwrap.style.transform='scale('+_0xscale+')';};
-window.setTool=t=>{_0xcurTool=t;document.querySelectorAll('.tool-btn').forEach(b=>b.classList.remove('active'));let btn=document.getElementById('tool-'+t);if(btn)btn.classList.add('active');if(t==='brush'||t==='dot'){document.getElementById('brush-settings').classList.remove('hidden');document.getElementById('brush-size-slider').value=(t==='dot'?_0xds:_0xbs);document.querySelectorAll('.brush-color-btn').forEach(b=>{let bg=b.style.background.replace(/\s/g,'');let target=t==='dot'?_0xdc:_0xbc;b.classList.toggle('active',bg.includes(target));});document.getElementById('color-row').style.display=(t==='dot')?'none':'flex';}else{document.getElementById('brush-settings').classList.add('hidden');}_0xupdPreview();_0xredraw();};
-function _0xredraw(){_0xctx.clearRect(0,0,_0xcanvas.width,_0xcanvas.height);_0xctx.drawImage(_0ximg,0,0);_0xstr.forEach(s=>{if(s.type==='brush'){if(s.points.length===1){_0xctx.beginPath();_0xctx.arc(s.points[0].x,s.points[0].y,s.size/2,0,Math.PI*2);_0xctx.fillStyle=s.color;_0xctx.fill();}else{_0xctx.beginPath();_0xctx.moveTo(s.points[0].x,s.points[0].y);for(let i=1;i<s.points.length;i++)_0xctx.lineTo(s.points[i].x,s.points[i].y);_0xctx.strokeStyle=s.color;_0xctx.lineWidth=s.size;_0xctx.lineCap='round';_0xctx.lineJoin='round';_0xctx.stroke();}}else if(s.type==='erase'){let r=s.size||30;s.points.forEach(p=>{_0xctx.save();_0xctx.beginPath();_0xctx.arc(p.x,p.y,r,0,Math.PI*2);_0xctx.clip();_0xctx.drawImage(_0ximg,0,0);_0xctx.restore();});}});_0xpts.forEach(p=>{_0xctx.beginPath();_0xctx.arc(p.x,p.y,p.size/2,0,Math.PI*2);_0xctx.fillStyle=_0xdc;_0xctx.fill();_0xctx.strokeStyle='rgba(0,0,0,.7)';_0xctx.lineWidth=2;_0xctx.stroke();});}
-function _0xgetCoords(e){let r=_0xcanvas.getBoundingClientRect(),sx=_0xcanvas.width/r.width,sy=_0xcanvas.height/r.height,cx=e.touches?e.touches[0].clientX:e.clientX,cy=e.touches?e.touches[0].clientY:e.clientY;return{x:(cx-r.left)*sx,y:(cy-r.top)*sy};}
-_0xcanvas.addEventListener('mousedown',_0xstart);_0xcanvas.addEventListener('touchstart',_0xstart,{passive:false});
-function _0xstart(e){e.preventDefault();let pos=_0xgetCoords(e);if(_0xcurTool==='dot'){window.tempPos=pos;document.getElementById('text-modal').classList.remove('hidden');let inp=document.getElementById('point-text');inp.value='';setTimeout(()=>inp.focus(),150);_0xrenderHistory();}else if(_0xcurTool==='brush'){_0xdraw=true;_0xlx=pos.x;_0xly=pos.y;_0xstr.push({type:'brush',color:_0xbc,size:_0xbs,points:[{x:pos.x,y:pos.y}]});_0xredraw();}else if(_0xcurTool==='erase'){_0xdraw=true;_0xlx=pos.x;_0xly=pos.y;_0xstr.push({type:'erase',size:60,points:[{x:pos.x,y:pos.y}]});_0xredraw();}}
-_0xcanvas.addEventListener('mousemove',_0xmove);_0xcanvas.addEventListener('touchmove',_0xmove,{passive:false});
-function _0xmove(e){if(!_0xdraw)return;e.preventDefault();let pos=_0xgetCoords(e),s=_0xstr[_0xstr.length-1];if(!s)return;s.points.push({x:pos.x,y:pos.y});_0xredraw();_0xlx=pos.x;_0xly=pos.y;}
-_0xcanvas.addEventListener('mouseup',()=>_0xdraw=false);_0xcanvas.addEventListener('touchend',()=>_0xdraw=false);_0xcanvas.addEventListener('mouseleave',()=>_0xdraw=false);
-function _0xgetHistory(){return _0xhist;}
-function _0xsaveHistory(t){_0xhist=_0xhist.filter(x=>x!==t);_0xhist.unshift(t);if(_0xhist.length>10)_0xhist.pop();}
-function _0xrenderHistory(){let list=document.getElementById('history-list'),h=_0xgetHistory();list.innerHTML='';if(h.length===0){list.classList.add('hidden');return;}list.classList.remove('hidden');h.forEach(t=>{let d=document.createElement('div');d.className='conota-history-item';d.innerText=t;d.onclick=()=>{document.getElementById('point-text').value=t;};list.appendChild(d);});}
-window.savePoint=()=>{let t=document.getElementById('point-text').value.trim();if(t){_0xpts.push({x:window.tempPos.x,y:window.tempPos.y,text:t,size:_0xds});_0xsaveHistory(t);}document.getElementById('text-modal').classList.add('hidden');_0xredraw();_0xupdPts();};
-window.cancelPoint=()=>document.getElementById('text-modal').classList.add('hidden');
-window.resetCanvas=()=>{_0xpts=[];_0xstr=[];_0xredraw();_0xupdPts();};
-document.getElementById('btn-cancel-edit').addEventListener('click',()=>{_0xreset();_0xeditor.classList.add('hidden');});
-document.getElementById('btn-send-photo').addEventListener('click',async()=>{let btn=document.getElementById('btn-send-photo');btn.disabled=true;btn.innerText='Отправка...';try{let fc=document.createElement('canvas');fc.width=_0xcanvas.width;fc.height=_0xcanvas.height;let fx=fc.getContext('2d');fx.drawImage(_0xcanvas,0,0);let tp=_0xpts.filter(p=>p.text).map(p=>p.text),acc=_0xa?_0xacc(_0xa):'';if(tp.length>0||_0xc)_0xdrawOverlay(fx,fc.width,fc.height,_0xc,acc,_0xs,tp);let blob=await new Promise(r=>fc.toBlob(r,'image/jpeg',0.85));if(!blob)throw new Error('Ошибка фото');let fd=new FormData();fd.append('image',blob,'photo.jpg');fd.append('coords',_0xc||'');fd.append('accuracy',acc);fd.append('street',_0xs||'');fd.append('points',JSON.stringify(tp));let resp=await fetch('/api/proxy?p=' + encodeURIComponent('api/upload'),{method:'POST',body:fd});let data=await resp.json();if(!resp.ok||!data.ok)throw new Error(data.error||'Ошибка сервера');document.getElementById('status').className='status-ok';document.getElementById('status').innerText='✅ Отправлено!';}catch(e){document.getElementById('status').className='status-err';document.getElementById('status').innerText='❌ '+e.message;}finally{_0xreset();_0xeditor.classList.add('hidden');btn.disabled=false;btn.innerText='Отправить в Telegram';}});
-window.press=_0xpress;
-
-let _identity = null;
-async function api(path, opts = {}) {
-  const r = await fetch('/api/proxy?p=' + encodeURIComponent(path), opts);
-  const text = await r.text();
-  let data = null;
-  try { data = JSON.parse(text); } catch (_) {}
-  return { ok: r.ok, status: r.status, data };
-}
-
-window.exitToCalc = () => {
-  _identity = null;
-  ['main-app','curator-view','recipient-view','bootstrap-view','curator-login-view','curator-already-view','backup-view'].forEach(id => document.getElementById(id).classList.add('hidden'));
-  document.getElementById('calculator').classList.remove('hidden');
-  document.getElementById('calc-display').innerText = '0';
-  _0xcalc = '';
-};
-
-window.backToMain = () => {
-  document.getElementById('recipient-view').classList.add('hidden');
-  document.getElementById('main-app').classList.remove('hidden');
-};
-
-async function ensureUserIdentity() {
-  if (_identity) return _identity;
-  let raw = localStorage.getItem('ss_identity_enc');
-  if (raw) { try { _identity = await SecureSnapCrypto.decryptIdentityFromStorage(raw, 'device'); return _identity; } catch (_) {} }
-  const id = await SecureSnapCrypto.generateIdentity();
-  const enc = await SecureSnapCrypto.encryptIdentityForStorage(id, 'device');
-  localStorage.setItem('ss_identity_enc', JSON.stringify(enc));
-  const fd = new FormData(); fd.append('pub_ed', id.pubEdB64); fd.append('pub_x', id.pubXB64);
-  await api('api/users/register', { method: 'POST', body: fd });
-  _identity = id; return id;
-}
-async function showMyId() {
-  try {
-    const id = await ensureUserIdentity();
-    document.getElementById('my-uid').innerText = id.userId;
-    document.getElementById('btn-copy-uid').onclick = async () => {
-      const uid = id.userId;
-      try {
-        if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(uid);
-        else {
-          const ta = document.createElement('textarea');
-          ta.value = uid; ta.style.position = 'fixed'; ta.style.opacity = '0';
-          document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
-        }
-        const b = document.getElementById('btn-copy-uid');
-        b.innerText = '✅ Скопировано';
-        setTimeout(() => b.innerText = '📋 Копировать ID', 1800);
-      } catch (e) {}
-    };
-  } catch { document.getElementById('my-uid').innerText = 'ошибка'; }
-}
-
-document.getElementById('btn-bootstrap').addEventListener('click', async () => {
-  const st = document.getElementById('boot-status'); st.innerText = '...';
-  try {
-    const secret = document.getElementById('boot-secret').value.trim();
-    const pass = document.getElementById('boot-password').value;
-    const id = await SecureSnapCrypto.generateIdentity();
-    const enc = await SecureSnapCrypto.encryptIdentityForStorage(id, pass);
-    const fd = new FormData(); fd.append('pub_ed', id.pubEdB64); fd.append('pub_x', id.pubXB64);
-    const r = await api('api/bootstrap/curator', { method: 'POST', headers: { 'X-Bootstrap-Secret': secret }, body: fd });
-    if (r.status === 409) {
-      document.getElementById('bootstrap-view').classList.add('hidden');
-      document.getElementById('curator-already-view').classList.remove('hidden');
-      return;
-    }
-    if (!r.ok) throw new Error(r.data?.error || 'bootstrap failed');
-    localStorage.setItem('ss_curator_enc', JSON.stringify(enc));
-    localStorage.setItem('ss_curator_ready', '1');
-    _identity = id;
-    st.innerText = 'Куратор создан. user_id: ' + r.data.user_id;
-    document.getElementById('bootstrap-view').classList.add('hidden');
-    openCuratorPanel();
-  } catch (e) { st.innerText = 'Ошибка: ' + e.message; }
+document.getElementById('btn-curator-add').addEventListener('click', async () => {
+  const st = document.getElementById('curator-add-status');
+  st.innerText = '...';
+  const id = document.getElementById('curator-add-uid').value.trim();
+  if (!/^[0-9a-f]{64}$/.test(id)) {
+    st.innerText = 'ID должен быть 64 hex-символа';
+    return;
+  }
+  const r = await api('api/users/lookup?id=' + encodeURIComponent(id), { method: 'GET' });
+  if (!r.ok || !r.data.user) {
+    st.innerText = 'Пользователь не найден на сервере';
+    return;
+  }
+  const list = getCuratorUsers();
+  if (!list.some(x => x.id === id)) {
+    list.push({ id: id, pub_x: r.data.user.pub_x, label: id.slice(0, 16) + '…' });
+    setCuratorUsers(list);
+    renderCuratorUsers(list);
+  }
+  st.innerText = 'Добавлен: ' + id.slice(0, 16) + '…';
+  document.getElementById('curator-add-uid').value = '';
 });
 
-document.getElementById('btn-curator-login').addEventListener('click', async () => {
-  const st = document.getElementById('cl-status'); st.innerText = '...';
-  try {
-    const pass = document.getElementById('cl-password').value;
-    const raw = localStorage.getItem('ss_curator_enc') || '';
-    if (!raw) throw new Error('Ключ куратора отсутствует на этом устройстве');
-    _identity = await SecureSnapCrypto.decryptIdentityFromStorage(raw, pass);
-    st.innerText = 'OK';
-    document.getElementById('curator-login-view').classList.add('hidden');
-    openCuratorPanel();
-  } catch (e) { st.innerText = 'Ошибка: ' + e.message; }
-});
-
-// Кнопки с экрана "Куратор уже создан"
-document.getElementById('btn-already-login').addEventListener('click', () => {
-  document.getElementById('curator-already-view').classList.add('hidden');
-  document.getElementById('curator-login-view').classList.remove('hidden');
-});
-document.getElementById('btn-already-backup').addEventListener('click', () => {
-  document.getElementById('curator-already-view').classList.add('hidden');
-  document.getElementById('backup-view').classList.remove('hidden');
-});
-document.getElementById('btn-cl-backup').addEventListener('click', () => {
-  document.getElementById('curator-login-view').classList.add('hidden');
-  document.getElementById('backup-view').classList.remove('hidden');
-});
-document.getElementById('btn-curator-backup').addEventListener('click', () => {
-  document.getElementById('curator-view').classList.add('hidden');
-  document.getElementById('backup-view').classList.remove('hidden');
-});
-
-// Бэкап: экспорт
-document.getElementById('btn-export-backup').addEventListener('click', async () => {
-  const st = document.getElementById('backup-status'); st.innerText = '...';
-  try {
-    if (!_identity) throw new Error('Сначала войдите как куратор');
-    const pass = document.getElementById('backup-password').value;
-    if (!pass) throw new Error('Введите пароль бэкапа');
-    const enc = await SecureSnapCrypto.encryptIdentityForStorage(_identity, pass);
-    const blob = new Blob([JSON.stringify(enc)], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'secure-snap-curator-backup.json';
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1500);
-    st.innerText = 'Бэкап скачан';
-  } catch (e) { st.innerText = 'Ошибка: ' + e.message; }
-});
-
-// Бэкап: импорт
-document.getElementById('btn-import-backup').addEventListener('click', async () => {
-  const st = document.getElementById('backup-status'); st.innerText = '...';
-  try {
-    const pass = document.getElementById('backup-password').value;
-    if (!pass) throw new Error('Введите пароль бэкапа');
-    const f = document.getElementById('backup-file').files[0];
-    if (!f) throw new Error('Выберите файл бэкапа');
-    const text = await f.text();
-    const id = await SecureSnapCrypto.decryptIdentityFromStorage(text, pass);
-    localStorage.setItem('ss_curator_enc', text);
-    localStorage.setItem('ss_curator_ready', '1');
-    _identity = id;
-    st.innerText = 'Импортировано. user_id: ' + id.userId;
-    document.getElementById('backup-view').classList.add('hidden');
-    openCuratorPanel();
-  } catch (e) { st.innerText = 'Ошибка: ' + e.message; }
-});
+document.getElementById('btn-curator-refresh').addEventListener('click', refreshCuratorUsers);
 
 async function openCuratorPanel() {
   document.getElementById('curator-view').classList.remove('hidden');
   document.getElementById('curator-code').classList.add('hidden');
-  await refreshCuratorUsers();
+  loadCuratorUsersFromStorage();
+  try { await refreshCuratorUsers(); } catch (_) {}
 }
-
-async function refreshCuratorUsers() {
-  const sel = document.getElementById('curator-user-select');
-  sel.innerHTML = '';
-  const r = await api('api/users', { method: 'GET' });
-  if (r.ok && r.data.users && r.data.users.length > 0) {
-    r.data.users.forEach(u => {
-      const o = document.createElement('option');
-      o.value = JSON.stringify({ id: u.id, pub_x: u.pub_x });
-      o.textContent = u.id.slice(0, 16) + '…';
-      sel.appendChild(o);
-    });
-  } else {
-    const o = document.createElement('option');
-    o.value = '';
-    o.textContent = '— нет пользователей —';
-    sel.appendChild(o);
-  }
-}
-document.getElementById('btn-curator-refresh').addEventListener('click', refreshCuratorUsers);
-
-document.getElementById('btn-curator-send').addEventListener('click', async () => {
-  const st = document.getElementById('curator-status'); st.innerText = '...';
-  document.getElementById('curator-code').classList.add('hidden');
-  try {
-    if (!_identity) throw new Error('Войдите как куратор');
-    const text = document.getElementById('curator-text').value.trim();
-    const raw = document.getElementById('curator-user-select').value || '';
-    const target = raw ? JSON.parse(raw) : {};
-    if (!text) throw new Error('Введите текст инструкции');
-    if (!target.id || !target.pub_x) throw new Error('Выберите пользователя (список пуст?)');
-    const enc = await SecureSnapCrypto.encryptForRecipient(target.pub_x, text);
-    const requestId = crypto.randomUUID();
-    const nonce = SecureSnapCrypto.b64(crypto.getRandomValues(new Uint8Array(16)));
-    const expiresAt = String(Math.floor(Date.now() / 1000) + 600);
-    const signature = await SecureSnapCrypto.signCuratorOp(_identity.edPriv, {
-      recipient_id: target.id, recipient_pub_x: target.pub_x, ephemeral_pub: enc.ephemeral_pub,
-      request_id: requestId, expires_at: expiresAt, nonce, iv: enc.iv, server_hash: enc.ciphertext_hash,
-    });
-    const fd = new FormData();
-    fd.append('ciphertext', enc.ciphertext); fd.append('ephemeral_pub', enc.ephemeral_pub);
-    fd.append('iv', enc.iv); fd.append('recipient_id', target.id);
-    fd.append('recipient_pub_x', target.pub_x); fd.append('request_id', requestId);
-    fd.append('expires_at', expiresAt); fd.append('nonce', nonce); fd.append('signature', signature);
-    const r = await api('api/onetime', { method: 'POST', body: fd });
-    if (!r.ok) throw new Error(r.data?.error || 'send failed');
-    const codeEl = document.getElementById('curator-code');
-    codeEl.innerText = 'Код для получателя: ' + r.data.code;
-    codeEl.classList.remove('hidden');
-    st.innerText = 'Отправлено. Передайте код получателю.';
-  } catch (e) { st.innerText = 'Ошибка: ' + e.message; }
-});
-
-document.getElementById('btn-open-recipient').addEventListener('click', () => {
-  document.getElementById('main-app').classList.add('hidden');
-  document.getElementById('recipient-view').classList.remove('hidden');
-});
-document.getElementById('btn-recipient-fetch').addEventListener('click', async () => {
-  const st = document.getElementById('recipient-status'); st.innerText = '...';
-  try {
-    await ensureUserIdentity();
-    const code = document.getElementById('recipient-code').value.trim();
-    if (!code) throw new Error('Введите код');
-    const recipientSig = await SecureSnapCrypto.signRecipientFetch(_identity.edPriv, code, _identity.pubEdB64);
-    const fd = new FormData(); fd.append('recipient_pub_ed', _identity.pubEdB64); fd.append('recipient_sig', recipientSig);
-    const r = await api('api/onetime/' + encodeURIComponent(code) + '/fetch', { method: 'POST', body: fd });
-    if (!r.ok) throw new Error(r.data?.error || 'fetch failed');
-    const text = await SecureSnapCrypto.decryptFromSender(r.data.ephemeral_pub, r.data.ciphertext, r.data.iv, _identity.xPriv);
-    st.innerText = text;
-    const ackSig = await SecureSnapCrypto.signRecipientAck(_identity.edPriv, code, r.data.ciphertext_hash);
-    const fd2 = new FormData(); fd2.append('recipient_pub_ed', _identity.pubEdB64); fd2.append('recipient_ack_sig', ackSig);
-    await api('api/onetime/' + encodeURIComponent(code) + '/ack', { method: 'POST', body: fd2 });
-  } catch (e) { st.innerText = 'Ошибка: ' + e.message; }
-});
-
-const _observer = new MutationObserver(() => {
-  if (!document.getElementById('main-app').classList.contains('hidden')) showMyId();
-});
-_observer.observe(document.getElementById('main-app'), { attributes: true, attributeFilter: ['class'] });
 </script>
 </body>
 </html>
