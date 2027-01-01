@@ -34,8 +34,6 @@ body{
 }
 .hidden{display:none!important}
 .app{width:100%;max-width:480px;height:100dvh;max-height:100dvh;display:flex;flex-direction:column;position:relative;overflow:hidden}
-
-/* Калькулятор */
 .calc-screen{flex:1;display:flex;flex-direction:column;padding:16px;justify-content:flex-end;gap:12px;min-height:0}
 .calc-display{background:var(--surface);border-radius:20px;padding:16px 20px;text-align:right;font-size:44px;font-family:monospace;line-height:1.2;min-height:96px;display:flex;align-items:flex-end;justify-content:flex-end;overflow:hidden;word-break:break-all}
 .calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
@@ -44,8 +42,6 @@ body{
 .calc-grid button.op,.calc-grid button.eq{background:var(--accent);color:#000;font-weight:700}
 .calc-grid button.clear{color:var(--danger)}
 .btn-wide{grid-column:span 4;aspect-ratio:auto!important;border-radius:50px!important;padding:16px!important;font-size:22px!important}
-
-/* Главный экран */
 .main-screen{flex:1;display:flex;flex-direction:column;padding:16px;gap:14px;overflow-y:auto;-webkit-overflow-scrolling:touch;min-height:0}
 .header h3{font-size:26px;font-weight:800;margin-bottom:4px}
 .btn-snap{background:var(--primary);color:#fff;border:none;padding:18px 20px;border-radius:18px;font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px;min-height:60px;width:100%;touch-action:manipulation;cursor:pointer}
@@ -56,14 +52,11 @@ body{
 #status{font-size:15px;text-align:center;font-weight:500;min-height:22px;margin-top:6px}
 .status-err{color:var(--danger)}
 .status-ok{color:var(--success)}
-
 .uid-box{background:#1e1e1e;border:1px solid #333;border-radius:12px;padding:12px;font-family:monospace;font-size:13px;word-break:break-all;color:#ffcc00;user-select:text;-webkit-user-select:text;-webkit-touch-callout:default;cursor:text}
 .uid-row{display:flex;align-items:center;gap:8px;margin-top:8px}
 .uid-row button{flex:1;background:#2c2c2e;color:#fff;border:none;border-radius:10px;padding:10px;font-size:14px;font-weight:600;touch-action:manipulation;cursor:pointer}
 .uid-row button:active{background:#3a3a3c}
 .uid-copied{color:var(--success)}
-
-/* Камера */
 #camera-screen{position:absolute;inset:0;background:#000;z-index:1000;display:flex;flex-direction:column}
 #video-container{flex:1;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;min-height:0}
 #camera-video{width:100%;height:100%;object-fit:cover}
@@ -79,8 +72,6 @@ body{
 .btn-cam-shutter:active{transform:scale(.95)}
 .btn-cam-torch{background:rgba(60,60,60,.8);color:#fff;border:none;width:50px;height:50px;border-radius:50%;font-size:22px;display:flex;align-items:center;justify-content:center;touch-action:manipulation}
 .btn-cam-torch.active{background:#ffcc00;color:#000}
-
-/* Редактор */
 #editor-view{position:absolute;inset:0;background:var(--bg);z-index:100;display:flex;flex-direction:column}
 .canvas-container{flex:1;position:relative;background:#000;overflow:hidden;display:flex;align-items:center;justify-content:center;min-height:0}
 #canvas-wrapper{transform-origin:center;transition:transform .1s ease-out;width:100%;height:100%;display:flex;align-items:center;justify-content:center}
@@ -105,8 +96,6 @@ body{
 .btn-send{background:var(--success);color:#000;border:none;padding:16px;border-radius:16px;font-size:17px;font-weight:700;touch-action:manipulation;min-height:56px}
 .btn-send:disabled{opacity:.6}
 .btn-cancel{background:transparent;color:var(--text-muted);border:none;padding:12px;font-size:15px;font-weight:600;touch-action:manipulation}
-
-/* Модалка точки */
 #text-modal{position:absolute;inset:0;background:rgba(0,0,0,.5);backdrop-filter:blur(8px);z-index:2000;display:flex;flex-direction:column;justify-content:flex-end}
 .conota-modal-bg{background:#fff;width:100%;border-radius:24px 24px 0 0;padding:20px 16px calc(20px + var(--sab));display:flex;flex-direction:column;gap:14px;animation:slideUp .28s cubic-bezier(.16,1,.3,1)}
 @keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
@@ -121,18 +110,14 @@ body{
 .conota-history-item:last-child{border-bottom:none}
 .conota-save-btn{background:#ffd600;color:#000;border:none;border-radius:50px;padding:16px;font-size:16px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;cursor:pointer;touch-action:manipulation}
 .conota-save-btn:active{transform:scale(.98)}
-
-/* Куратор / получатель */
 .cur-input{width:100%;padding:14px;border-radius:12px;background:#1e1e1e;color:#fff;border:1px solid #333;font-size:16px;outline:none;-webkit-appearance:none}
 .cur-input:focus{border-color:var(--primary)}
 .cur-textarea{width:100%;padding:14px;border-radius:12px;background:#1e1e1e;color:#fff;border:1px solid #333;font-size:16px;min-height:110px;resize:vertical;font-family:inherit;outline:none}
 .cur-textarea:focus{border-color:var(--primary)}
 .cur-note{color:var(--text-muted);font-size:13px;line-height:1.4}
 .cur-code{background:#1e1e1e;border:1px solid #333;border-radius:12px;padding:12px;font-family:monospace;font-size:14px;word-break:break-all;color:#ffcc00;user-select:text;-webkit-user-select:text}
-
-/* iOS: не зумить инпуты */
+.cur-warn{background:#2a1a1a;border:1px solid #5a2a2a;border-radius:12px;padding:12px;color:#ffb4b4;font-size:13px;line-height:1.4}
 input,textarea,select{font-size:16px!important}
-
 @media (max-width:380px){
   .calc-display{font-size:36px;min-height:80px;padding:12px 16px}
   .calc-grid button{font-size:22px}
@@ -168,9 +153,7 @@ input,textarea,select{font-size:16px!important}
 <div class="header"><h3>Новый снимок</h3></div>
 <div class="uid-box">
   <div>Ваш ID: <span id="my-uid">…</span></div>
-  <div class="uid-row">
-    <button id="btn-copy-uid">📋 Копировать ID</button>
-  </div>
+  <div class="uid-row"><button id="btn-copy-uid">📋 Копировать ID</button></div>
 </div>
 <button class="btn-snap" id="btn-open-camera">📷 Открыть камеру</button>
 <button class="btn-snap secondary mt2" id="btn-open-recipient">📥 Получить</button>
@@ -239,7 +222,7 @@ input,textarea,select{font-size:16px!important}
 </div>
 </div>
 
-<!-- Экраны куратора -->
+<!-- Кураторские экраны -->
 <div class="main-screen hidden" id="bootstrap-view">
 <div class="header"><h3>Настройка куратора</h3></div>
 <input id="boot-secret" class="cur-input" placeholder="CURATOR_BOOTSTRAP_SECRET">
@@ -249,12 +232,35 @@ input,textarea,select{font-size:16px!important}
 <div id="boot-status"></div>
 </div>
 
+<div class="main-screen hidden" id="curator-already-view">
+<div class="header"><h3>Куратор уже создан</h3></div>
+<div class="cur-warn">На сервере уже зарегистрирован куратор. На этом устройстве ключ куратора отсутствует. Варианты: войти по паролю (если ключ на устройстве есть), восстановить из бэкапа или сбросить куратора на сервере.</div>
+<button class="btn-send" id="btn-already-login">Ввести пароль устройства</button>
+<button class="btn-cancel" id="btn-already-backup">Восстановить из бэкапа</button>
+<button class="btn-cancel" onclick="exitToCalc()">Выйти в калькулятор</button>
+<div id="already-status"></div>
+</div>
+
 <div class="main-screen hidden" id="curator-login-view">
 <div class="header"><h3>Вход куратора</h3></div>
 <input id="cl-password" type="password" class="cur-input" placeholder="Пароль устройства">
 <button class="btn-send" id="btn-curator-login">Войти</button>
+<button class="btn-cancel" id="btn-cl-backup">Восстановить из бэкапа</button>
 <button class="btn-cancel" onclick="exitToCalc()">Выйти в калькулятор</button>
 <div id="cl-status"></div>
+</div>
+
+<div class="main-screen hidden" id="backup-view">
+<div class="header"><h3>Бэкап ключа куратора</h3></div>
+<p class="cur-note">Экспортируйте зашифрованный паролем файл и сохраните его. Без бэкапа восстановление при потере устройства невозможно.</p>
+<input id="backup-password" type="password" class="cur-input" placeholder="Пароль для шифрования бэкапа">
+<button class="btn-send" id="btn-export-backup">Скачать бэкап</button>
+<hr style="border:none;border-top:1px solid #333;margin:6px 0">
+<p class="cur-note">Импорт: выберите файл бэкапа и введите пароль.</p>
+<input type="file" id="backup-file" accept=".json" class="cur-input">
+<button class="btn-send" id="btn-import-backup">Импортировать бэкап</button>
+<button class="btn-cancel" onclick="exitToCalc()">Выйти в калькулятор</button>
+<div id="backup-status"></div>
 </div>
 
 <div class="main-screen hidden" id="curator-view">
@@ -265,6 +271,7 @@ input,textarea,select{font-size:16px!important}
 <textarea id="curator-text" class="cur-textarea" placeholder="Текст инструкции"></textarea>
 <button class="btn-send" id="btn-curator-send">Зашифровать и отправить</button>
 <div id="curator-code" class="cur-code hidden"></div>
+<button class="btn-cancel" id="btn-curator-backup">Бэкап ключа</button>
 <button class="btn-cancel" onclick="exitToCalc()">Выйти в калькулятор</button>
 <div id="curator-status"></div>
 </div>
@@ -315,8 +322,7 @@ function _0xpress(v){
           d.innerText='0';
         } else if(role==='curator'){
           document.getElementById('calculator').classList.add('hidden');
-          if(!localStorage.getItem('ss_curator_ready')) document.getElementById('bootstrap-view').classList.remove('hidden');
-          else document.getElementById('curator-login-view').classList.remove('hidden');
+          openCuratorEntry();
           d.innerText='0';
         } else {
           d.innerText='Error';
@@ -329,6 +335,21 @@ function _0xpress(v){
     return;
   }
   _0xcalc+=v; d.innerText=_0xcalc;
+}
+
+// Логика входа куратора в зависимости от наличия ключа
+function openCuratorEntry() {
+  const hasKey = !!localStorage.getItem('ss_curator_enc');
+  const ready = !!localStorage.getItem('ss_curator_ready');
+  if (hasKey) {
+    document.getElementById('curator-login-view').classList.remove('hidden');
+  } else if (ready) {
+    // Флаг есть, но ключа нет — считаем, что ключ потерян
+    document.getElementById('curator-already-view').classList.remove('hidden');
+  } else {
+    // Ключа нет и флага нет — пробуем bootstrap; если сервер скажет 409 — покажем already
+    document.getElementById('bootstrap-view').classList.remove('hidden');
+  }
 }
 
 async function _0xensureCam(){if(_0xst&&_0xst.active)return _0xst;if(_0xst){_0xst.getTracks().forEach(t=>t.stop());_0xst=null;}_0xst=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280},height:{ideal:720}}});return _0xst;}
@@ -360,7 +381,6 @@ document.getElementById('btn-cancel-edit').addEventListener('click',()=>{_0xrese
 document.getElementById('btn-send-photo').addEventListener('click',async()=>{let btn=document.getElementById('btn-send-photo');btn.disabled=true;btn.innerText='Отправка...';try{let fc=document.createElement('canvas');fc.width=_0xcanvas.width;fc.height=_0xcanvas.height;let fx=fc.getContext('2d');fx.drawImage(_0xcanvas,0,0);let tp=_0xpts.filter(p=>p.text).map(p=>p.text),acc=_0xa?_0xacc(_0xa):'';if(tp.length>0||_0xc)_0xdrawOverlay(fx,fc.width,fc.height,_0xc,acc,_0xs,tp);let blob=await new Promise(r=>fc.toBlob(r,'image/jpeg',0.85));if(!blob)throw new Error('Ошибка фото');let fd=new FormData();fd.append('image',blob,'photo.jpg');fd.append('coords',_0xc||'');fd.append('accuracy',acc);fd.append('street',_0xs||'');fd.append('points',JSON.stringify(tp));let resp=await fetch('/api/proxy?p=' + encodeURIComponent('api/upload'),{method:'POST',body:fd});let data=await resp.json();if(!resp.ok||!data.ok)throw new Error(data.error||'Ошибка сервера');document.getElementById('status').className='status-ok';document.getElementById('status').innerText='✅ Отправлено!';}catch(e){document.getElementById('status').className='status-err';document.getElementById('status').innerText='❌ '+e.message;}finally{_0xreset();_0xeditor.classList.add('hidden');btn.disabled=false;btn.innerText='Отправить в Telegram';}});
 window.press=_0xpress;
 
-// === Crypto / API ===
 let _identity = null;
 async function api(path, opts = {}) {
   const r = await fetch('/api/proxy?p=' + encodeURIComponent(path), opts);
@@ -370,23 +390,16 @@ async function api(path, opts = {}) {
   return { ok: r.ok, status: r.status, data };
 }
 
-// Полный выход в калькулятор (используется из кураторских экранов)
 window.exitToCalc = () => {
   _identity = null;
-  ['main-app','curator-view','recipient-view','bootstrap-view','curator-login-view'].forEach(id => document.getElementById(id).classList.add('hidden'));
+  ['main-app','curator-view','recipient-view','bootstrap-view','curator-login-view','curator-already-view','backup-view'].forEach(id => document.getElementById(id).classList.add('hidden'));
   document.getElementById('calculator').classList.remove('hidden');
   document.getElementById('calc-display').innerText = '0';
   _0xcalc = '';
 };
 
-// Возврат с экрана получателя — обратно на главный экран пользователя
 window.backToMain = () => {
   document.getElementById('recipient-view').classList.add('hidden');
-  document.getElementById('main-app').classList.remove('hidden');
-};
-
-window.showMain = () => {
-  ['curator-view','recipient-view','bootstrap-view','curator-login-view'].forEach(id => document.getElementById(id).classList.add('hidden'));
   document.getElementById('main-app').classList.remove('hidden');
 };
 
@@ -417,14 +430,9 @@ async function showMyId() {
         const b = document.getElementById('btn-copy-uid');
         b.innerText = '✅ Скопировано';
         setTimeout(() => b.innerText = '📋 Копировать ID', 1800);
-      } catch (e) {
-        document.getElementById('status').className = 'status-err';
-        document.getElementById('status').innerText = 'Не удалось скопировать';
-      }
+      } catch (e) {}
     };
-  } catch {
-    document.getElementById('my-uid').innerText = 'ошибка';
-  }
+  } catch { document.getElementById('my-uid').innerText = 'ошибка'; }
 }
 
 document.getElementById('btn-bootstrap').addEventListener('click', async () => {
@@ -434,14 +442,18 @@ document.getElementById('btn-bootstrap').addEventListener('click', async () => {
     const pass = document.getElementById('boot-password').value;
     const id = await SecureSnapCrypto.generateIdentity();
     const enc = await SecureSnapCrypto.encryptIdentityForStorage(id, pass);
-    localStorage.setItem('ss_curator_enc', JSON.stringify(enc));
     const fd = new FormData(); fd.append('pub_ed', id.pubEdB64); fd.append('pub_x', id.pubXB64);
     const r = await api('api/bootstrap/curator', { method: 'POST', headers: { 'X-Bootstrap-Secret': secret }, body: fd });
+    if (r.status === 409) {
+      document.getElementById('bootstrap-view').classList.add('hidden');
+      document.getElementById('curator-already-view').classList.remove('hidden');
+      return;
+    }
     if (!r.ok) throw new Error(r.data?.error || 'bootstrap failed');
+    localStorage.setItem('ss_curator_enc', JSON.stringify(enc));
     localStorage.setItem('ss_curator_ready', '1');
     _identity = id;
     st.innerText = 'Куратор создан. user_id: ' + r.data.user_id;
-    // после успеха — открыть панель куратора
     document.getElementById('bootstrap-view').classList.add('hidden');
     openCuratorPanel();
   } catch (e) { st.innerText = 'Ошибка: ' + e.message; }
@@ -452,9 +464,65 @@ document.getElementById('btn-curator-login').addEventListener('click', async () 
   try {
     const pass = document.getElementById('cl-password').value;
     const raw = localStorage.getItem('ss_curator_enc') || '';
+    if (!raw) throw new Error('Ключ куратора отсутствует на этом устройстве');
     _identity = await SecureSnapCrypto.decryptIdentityFromStorage(raw, pass);
     st.innerText = 'OK';
     document.getElementById('curator-login-view').classList.add('hidden');
+    openCuratorPanel();
+  } catch (e) { st.innerText = 'Ошибка: ' + e.message; }
+});
+
+// Кнопки с экрана "Куратор уже создан"
+document.getElementById('btn-already-login').addEventListener('click', () => {
+  document.getElementById('curator-already-view').classList.add('hidden');
+  document.getElementById('curator-login-view').classList.remove('hidden');
+});
+document.getElementById('btn-already-backup').addEventListener('click', () => {
+  document.getElementById('curator-already-view').classList.add('hidden');
+  document.getElementById('backup-view').classList.remove('hidden');
+});
+document.getElementById('btn-cl-backup').addEventListener('click', () => {
+  document.getElementById('curator-login-view').classList.add('hidden');
+  document.getElementById('backup-view').classList.remove('hidden');
+});
+document.getElementById('btn-curator-backup').addEventListener('click', () => {
+  document.getElementById('curator-view').classList.add('hidden');
+  document.getElementById('backup-view').classList.remove('hidden');
+});
+
+// Бэкап: экспорт
+document.getElementById('btn-export-backup').addEventListener('click', async () => {
+  const st = document.getElementById('backup-status'); st.innerText = '...';
+  try {
+    if (!_identity) throw new Error('Сначала войдите как куратор');
+    const pass = document.getElementById('backup-password').value;
+    if (!pass) throw new Error('Введите пароль бэкапа');
+    const enc = await SecureSnapCrypto.encryptIdentityForStorage(_identity, pass);
+    const blob = new Blob([JSON.stringify(enc)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'secure-snap-curator-backup.json';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+    st.innerText = 'Бэкап скачан';
+  } catch (e) { st.innerText = 'Ошибка: ' + e.message; }
+});
+
+// Бэкап: импорт
+document.getElementById('btn-import-backup').addEventListener('click', async () => {
+  const st = document.getElementById('backup-status'); st.innerText = '...';
+  try {
+    const pass = document.getElementById('backup-password').value;
+    if (!pass) throw new Error('Введите пароль бэкапа');
+    const f = document.getElementById('backup-file').files[0];
+    if (!f) throw new Error('Выберите файл бэкапа');
+    const text = await f.text();
+    const id = await SecureSnapCrypto.decryptIdentityFromStorage(text, pass);
+    localStorage.setItem('ss_curator_enc', text);
+    localStorage.setItem('ss_curator_ready', '1');
+    _identity = id;
+    st.innerText = 'Импортировано. user_id: ' + id.userId;
+    document.getElementById('backup-view').classList.add('hidden');
     openCuratorPanel();
   } catch (e) { st.innerText = 'Ошибка: ' + e.message; }
 });
