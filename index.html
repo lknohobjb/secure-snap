@@ -395,7 +395,6 @@ async function showMyId() {
   } catch { document.getElementById('my-uid').innerText = 'ошибка'; }
 }
 
-// ===== Авторизация (nonce + подпись + login) — используется везде после расшифровки ключа =====
 async function loginWithIdentity() {
   const n = await api('api/auth/nonce', { method: 'POST' });
   if (!n.ok) throw new Error('nonce failed');
@@ -427,7 +426,7 @@ document.getElementById('btn-bootstrap').addEventListener('click', async () => {
     localStorage.setItem('ss_curator_enc', JSON.stringify(enc));
     localStorage.setItem('ss_curator_ready', '1');
     _identity = id;
-    await loginWithIdentity(); // <-- создаём сессию (cookie ss_session)
+    await loginWithIdentity();
     st.innerText = 'Куратор создан. user_id: ' + r.data.user_id;
     document.getElementById('bootstrap-view').classList.add('hidden');
     openCuratorPanel();
@@ -441,7 +440,7 @@ document.getElementById('btn-curator-login').addEventListener('click', async () 
     const raw = localStorage.getItem('ss_curator_enc') || '';
     if (!raw) throw new Error('Ключ куратора отсутствует на этом устройстве');
     _identity = await SecureSnapCrypto.decryptIdentityFromStorage(raw, pass);
-    await loginWithIdentity(); // <-- создаём сессию (cookie ss_session)
+    await loginWithIdentity();
     st.innerText = 'OK';
     document.getElementById('curator-login-view').classList.add('hidden');
     openCuratorPanel();
@@ -494,14 +493,13 @@ document.getElementById('btn-import-backup').addEventListener('click', async () 
     localStorage.setItem('ss_curator_enc', text);
     localStorage.setItem('ss_curator_ready', '1');
     _identity = id;
-    await loginWithIdentity(); // <-- создаём сессию (cookie ss_session)
+    await loginWithIdentity();
     st.innerText = 'Импортировано. user_id: ' + id.userId;
     document.getElementById('backup-view').classList.add('hidden');
     openCuratorPanel();
   } catch (e) { st.innerText = 'Ошибка: ' + e.message; }
 });
 
-// ===== Ручное добавление пользователей по ID =====
 function getCuratorUsers() {
   try { return JSON.parse(localStorage.getItem('ss_curator_users') || '[]'); }
   catch { return []; }
