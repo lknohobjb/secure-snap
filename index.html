@@ -185,7 +185,6 @@ input,textarea,select{font-size:16px!important}
 </div>
 </div>
 
-<!-- Кураторские экраны -->
 <div class="main-screen hidden" id="bootstrap-view">
 <div class="header"><h3>Настройка куратора</h3></div>
 <input id="boot-secret" class="cur-input" placeholder="CURATOR_BOOTSTRAP_SECRET">
@@ -228,7 +227,7 @@ input,textarea,select{font-size:16px!important}
 
 <div class="main-screen hidden" id="curator-view">
 <div class="header"><h3>Панель куратора</h3></div>
-<div class="cur-note">Введите user_id получателя (ID, который он вам прислал) и нажмите «Добавить по ID». Затем выберите его в списке, введите текст инструкции и нажмите «Зашифровать и отправить».</div>
+<div class="cur-note">Введите user_id получателя (64 hex) и нажмите «Добавить по ID». Затем выберите его в списке, введите текст инструкции и нажмите «Зашифровать и отправить».</div>
 
 <input id="curator-add-uid" class="cur-input" placeholder="user_id (hex, 64 символа)">
 <button class="btn-send" id="btn-curator-add">Добавить по ID</button>
@@ -396,6 +395,20 @@ async function showMyId() {
   } catch { document.getElementById('my-uid').innerText = 'ошибка'; }
 }
 
+// ===== Авторизация (nonce + подпись + login) — используется везде после расшифровки ключа =====
+async function loginWithIdentity() {
+  const n = await api('api/auth/nonce', { method: 'POST' });
+  if (!n.ok) throw new Error('nonce failed');
+  const sig = await SecureSnapCrypto.signNonce(_identity.edPriv, n.data.nonce);
+  const fd = new FormData();
+  fd.append('nonce_id', n.data.nonce_id);
+  fd.append('user_id', _identity.userId);
+  fd.append('signature', sig);
+  const r = await api('api/auth/login', { method: 'POST', body: fd });
+  if (!r.ok) throw new Error(r.data?.error || 'login failed');
+  return r.data;
+}
+
 document.getElementById('btn-bootstrap').addEventListener('click', async () => {
   const st = document.getElementById('boot-status'); st.innerText = '...';
   try {
@@ -414,6 +427,7 @@ document.getElementById('btn-bootstrap').addEventListener('click', async () => {
     localStorage.setItem('ss_curator_enc', JSON.stringify(enc));
     localStorage.setItem('ss_curator_ready', '1');
     _identity = id;
+    await loginWithIdentity(); // <-- создаём сессию (cookie ss_session)
     st.innerText = 'Куратор создан. user_id: ' + r.data.user_id;
     document.getElementById('bootstrap-view').classList.add('hidden');
     openCuratorPanel();
@@ -427,6 +441,7 @@ document.getElementById('btn-curator-login').addEventListener('click', async () 
     const raw = localStorage.getItem('ss_curator_enc') || '';
     if (!raw) throw new Error('Ключ куратора отсутствует на этом устройстве');
     _identity = await SecureSnapCrypto.decryptIdentityFromStorage(raw, pass);
+    await loginWithIdentity(); // <-- создаём сессию (cookie ss_session)
     st.innerText = 'OK';
     document.getElementById('curator-login-view').classList.add('hidden');
     openCuratorPanel();
@@ -479,13 +494,14 @@ document.getElementById('btn-import-backup').addEventListener('click', async () 
     localStorage.setItem('ss_curator_enc', text);
     localStorage.setItem('ss_curator_ready', '1');
     _identity = id;
+    await loginWithIdentity(); // <-- создаём сессию (cookie ss_session)
     st.innerText = 'Импортировано. user_id: ' + id.userId;
     document.getElementById('backup-view').classList.add('hidden');
     openCuratorPanel();
   } catch (e) { st.innerText = 'Ошибка: ' + e.message; }
 });
 
-// ===== РУЧНОЕ ДОБАВЛЕНИЕ ПОЛЬЗОВАТЕЛЯ ПО ID =====
+// ===== Ручное добавление пользователей по ID =====
 function getCuratorUsers() {
   try { return JSON.parse(localStorage.getItem('ss_curator_users') || '[]'); }
   catch { return []; }
