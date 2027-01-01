@@ -4,12 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#121212">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="format-detection" content="telephone=no">
 <title>Калькулятор</title>
-<link rel="manifest" href="/manifest.json?v=21" crossorigin="use-credentials">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <script src="/crypto.js"></script>
 <style>
@@ -96,7 +91,6 @@ body{font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;backgroun
 .cur-code{background:#1e1e1e;border:1px solid #333;border-radius:12px;padding:12px;font-family:monospace;font-size:14px;word-break:break-all;color:#ffcc00;user-select:text;-webkit-user-select:text}
 .cur-warn{background:#2a1a1a;border:1px solid #5a2a2a;border-radius:12px;padding:12px;color:#ffb4b4;font-size:13px;line-height:1.4}
 input,textarea,select{font-size:16px!important}
-@media (max-width:380px){.calc-display{font-size:36px;min-height:80px;padding:12px 16px}.calc-grid button{font-size:22px}.btn-wide{font-size:20px!important;padding:14px!important}.header h3{font-size:22px}.btn-snap{padding:16px;font-size:16px;min-height:54px}.camera-controls{height:100px}.btn-cam-shutter{width:62px;height:62px}}
 </style>
 </head>
 <body>
@@ -188,59 +182,42 @@ input,textarea,select{font-size:16px!important}
 <div class="main-screen hidden" id="bootstrap-view">
 <div class="header"><h3>Настройка куратора</h3></div>
 <input id="boot-secret" class="cur-input" placeholder="CURATOR_BOOTSTRAP_SECRET">
-<input id="boot-password" type="password" class="cur-input" placeholder="Пароль устройства">
+<input id="boot-password" type="password" class="cur-input" placeholder="Пароль для шифрования бэкапа">
 <button class="btn-send" id="btn-bootstrap">Создать куратора</button>
 <button class="btn-cancel" onclick="exitToCalc()">Выйти в калькулятор</button>
 <div id="boot-status"></div>
+<div id="boot-backup" class="hidden">
+  <p class="cur-note">Сохраните этот текст как файл (или скопируйте) — это зашифрованный бэкап ключа куратора. Без него вход куратора на другом устройстве невозможен.</p>
+  <textarea id="boot-backup-text" class="cur-textarea" readonly></textarea>
+  <button class="btn-cancel" id="btn-boot-backup-download">Скачать файл</button>
 </div>
-
-<div class="main-screen hidden" id="curator-already-view">
-<div class="header"><h3>Куратор уже создан</h3></div>
-<div class="cur-warn">На сервере уже зарегистрирован куратор, а на этом устройстве ключа нет. Войдите по паролю (если ключ есть), восстановите из бэкапа или сбросьте куратора на сервере.</div>
-<button class="btn-send" id="btn-already-login">Ввести пароль устройства</button>
-<button class="btn-cancel" id="btn-already-backup">Восстановить из бэкапа</button>
-<button class="btn-cancel" onclick="exitToCalc()">Выйти в калькулятор</button>
-<div id="already-status"></div>
 </div>
 
 <div class="main-screen hidden" id="curator-login-view">
 <div class="header"><h3>Вход куратора</h3></div>
-<input id="cl-password" type="password" class="cur-input" placeholder="Пароль устройства">
+<p class="cur-note">Вставьте бэкап ключа куратора (JSON-текст или выберите файл) и введите пароль бэкапа. Ключ будет расшифрован в памяти и не сохранится на устройстве.</p>
+<textarea id="cl-backup-text" class="cur-textarea" placeholder="Вставьте JSON бэкапа"></textarea>
+<input type="file" id="cl-backup-file" accept=".json" class="cur-input">
+<input id="cl-password" type="password" class="cur-input" placeholder="Пароль бэкапа">
 <button class="btn-send" id="btn-curator-login">Войти</button>
-<button class="btn-cancel" id="btn-cl-backup">Восстановить из бэкапа</button>
 <button class="btn-cancel" onclick="exitToCalc()">Выйти в калькулятор</button>
 <div id="cl-status"></div>
 </div>
 
-<div class="main-screen hidden" id="backup-view">
-<div class="header"><h3>Бэкап ключа куратора</h3></div>
-<p class="cur-note">Экспортируйте зашифрованный паролем файл и сохраните его.</p>
-<input id="backup-password" type="password" class="cur-input" placeholder="Пароль для шифрования бэкапа">
-<button class="btn-send" id="btn-export-backup">Скачать бэкап</button>
-<hr style="border:none;border-top:1px solid #333;margin:6px 0">
-<p class="cur-note">Импорт: выберите файл бэкапа и введите пароль.</p>
-<input type="file" id="backup-file" accept=".json" class="cur-input">
-<button class="btn-send" id="btn-import-backup">Импортировать бэкап</button>
-<button class="btn-cancel" onclick="exitToCalc()">Выйти в калькулятор</button>
-<div id="backup-status"></div>
-</div>
-
 <div class="main-screen hidden" id="curator-view">
 <div class="header"><h3>Панель куратора</h3></div>
-<div class="cur-note">Введите user_id получателя (64 hex) и нажмите «Добавить по ID». Затем выберите его в списке, введите текст инструкции и нажмите «Зашифровать и отправить».</div>
+<div class="cur-note">Введите user_id получателя (64 hex) и нажмите «Добавить по ID». Затем выберите его, введите текст инструкции и нажмите «Зашифровать и отправить».</div>
 
 <input id="curator-add-uid" class="cur-input" placeholder="user_id (hex, 64 символа)">
 <button class="btn-send" id="btn-curator-add">Добавить по ID</button>
 <div id="curator-add-status" class="cur-note"></div>
 
 <select id="curator-user-select" class="cur-input"></select>
-<button class="btn-cancel" id="btn-curator-refresh" style="text-align:left">↻ Обновить список с сервера</button>
 
 <textarea id="curator-text" class="cur-textarea" placeholder="Текст инструкции"></textarea>
 <button class="btn-send" id="btn-curator-send">Зашифровать и отправить</button>
 <div id="curator-code" class="cur-code hidden"></div>
 
-<button class="btn-cancel" id="btn-curator-backup">Бэкап ключа</button>
 <button class="btn-cancel" onclick="exitToCalc()">Выйти в калькулятор</button>
 <div id="curator-status"></div>
 </div>
@@ -256,7 +233,14 @@ input,textarea,select{font-size:16px!important}
 <script>
 if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').catch(()=>{});}
 
+// ===== ВСЁ В ПАМЯТИ. НИЧЕГО НЕ СОХРАНЯЕТСЯ В БРАУЗЕРЕ =====
+let _identity = null;            // текущий пользователь/куратор (ключи)
+let _sessionToken = null;        // Bearer-токен
+let _curatorUsers = [];          // список пользователей куратора (в памяти)
+let _features = { brush: true, erase: true };
+
 let _0xdev=null,_0xw=null,_0xp=null,_0xc='',_0xs='',_0xa=null,_0xst=null,_0xg=false,_0xlq=0,_0xls='',_0xpts=[],_0xstr=[],_0xdraw=false,_0xlx=0,_0xly=0,_0xscale=1,_0xtorch=false,_0xvt=null,_0xbs=15,_0xbc='#ff453a',_0xds=16,_0xdc='#ffcc00',_0xcalc='',_0xcurTool='dot',_0xhist=[];
+
 function _0xacc(a){let m=Math.round(a||0);if(m<2)m=2;if(m>5)m=5;return'±'+m+' м';}
 function _0xupdPts(){let list=document.getElementById('live-points-list');list.innerHTML='';let tp=_0xpts.filter(p=>p.text);if(tp.length===0){list.style.display='none';return;}list.style.display='flex';tp.forEach((p,i)=>{let d=document.createElement('div');d.className='point-item';d.innerText=(i+1)+': '+p.text;list.appendChild(d);});}
 function _0xreset(){_0xc='';_0xs='';_0xa=null;_0xpts=[];_0xstr=[];_0xdraw=false;_0xls='';document.getElementById('live-coords').innerText='Поиск спутников...';document.getElementById('live-accuracy').innerText='';document.getElementById('live-street').innerText='Определение улицы...';_0xupdPts();}
@@ -265,14 +249,14 @@ function _0xstartGeo(){if(!navigator.geolocation)return;_0xstopGeo();let o={enab
 async function _0xfetchStreet(lat,lon){try{let c=new AbortController(),t=setTimeout(()=>c.abort(),4000);let r=await fetch('https://nominatim.openstreetmap.org/reverse?format=json&lat='+lat+'&lon='+lon+'&accept-language=ru',{headers:{'User-Agent':'SecureSnap/1.0'},signal:c.signal});clearTimeout(t);let d=await r.json(),s='Улица не определена';if(d.address){s=d.address.road||d.address.pedestrian||d.address.footway||d.address.suburb||d.address.city_district||'Не найдено';}_0xs=s;document.getElementById('live-street').innerText=s;}catch(e){document.getElementById('live-street').innerText='Улица не определена';}}
 function _0xdrawOverlay(c,w,h,coords,acc,street,ptsText){if(!coords&&ptsText.length===0)return;let fs=Math.max(16,Math.floor(w/45)),pad=fs*0.8,lh=fs*1.3,gap=6,maxW=w*0.9,lines=[];if(ptsText.length>0){ptsText.forEach((t,i)=>lines.push({text:' '+(i+1)+': '+t,color:'#ffcc00',bold:true}));lines.push({isGap:true});}if(coords)lines.push({text:coords,color:'#fff',bold:true});if(acc)lines.push({text:acc,color:'#ffcc00',bold:true});if(street)lines.push({text:street,color:'#8e8e93',bold:false});let wrapped=[],maxW2=0;lines.forEach(l=>{if(l.isGap){wrapped.push(l);return;}c.font=(l.bold?'600':'500')+' '+(l.color==='#8e8e93'?fs*0.85:fs)+'px -apple-system, sans-serif';let words=l.text.split(' '),cur='';words.forEach(wd=>{let test=cur+wd+' ';if(c.measureText(test).width>maxW-pad*2&&cur!==''){wrapped.push({text:cur.trim(),color:l.color,bold:l.bold});if(c.measureText(cur).width>maxW2)maxW2=c.measureText(cur).width;cur=wd+' ';}else{cur=test;}});wrapped.push({text:cur.trim(),color:l.color,bold:l.bold});if(c.measureText(cur).width>maxW2)maxW2=c.measureText(cur).width;});let tot=pad*2;wrapped.forEach(l=>{if(l.isGap)tot+=gap;else tot+=lh;});let bw=Math.min(maxW2+pad*2,maxW),bx=16,by=h-tot-16;c.fillStyle='rgba(30,30,30,.85)';c.beginPath();c.roundRect(bx,by,bw,tot,8);c.fill();c.textBaseline='top';let cy=by+pad;wrapped.forEach(l=>{if(l.isGap){cy+=gap;return;}c.font=(l.bold?'600':'500')+' '+(l.color==='#8e8e93'?fs*0.85:fs)+'px -apple-system, sans-serif';c.fillStyle=l.color;c.fillText(l.text,bx+pad,cy);cy+=lh;});}
 
-async function _submitCalcToServer(val) {
-  try {
-    const fd = new FormData(); fd.append('pin', val);
-    const r = await fetch('/api/proxy?p=' + encodeURIComponent('api/calc/enter'), { method: 'POST', body: fd });
-    const data = await r.json().catch(() => null);
-    if (!r.ok || !data || !data.ok) return null;
+async function _submitCalcToServer(val){
+  try{
+    const fd=new FormData(); fd.append('pin', val);
+    const r=await fetch('/api/proxy?p='+encodeURIComponent('api/calc/enter'),{method:'POST',body:fd});
+    const data=await r.json().catch(()=>null);
+    if(!r.ok||!data||!data.ok) return null;
     return data.role;
-  } catch (e) { return null; }
+  }catch(e){return null;}
 }
 
 function _0xpress(v){
@@ -280,9 +264,9 @@ function _0xpress(v){
   if(v==='C'){ _0xcalc=''; d.innerText='0'; return; }
   if(v==='='){
     if(/^[0-9]{4,12}$/.test(_0xcalc)){
-      (async () => {
+      (async()=>{
         d.innerText='…';
-        const role = await _submitCalcToServer(_0xcalc);
+        const role=await _submitCalcToServer(_0xcalc);
         _0xcalc='';
         if(role==='user'){
           document.getElementById('calculator').classList.add('hidden');
@@ -290,7 +274,7 @@ function _0xpress(v){
           d.innerText='0';
         } else if(role==='curator'){
           document.getElementById('calculator').classList.add('hidden');
-          openCuratorEntry();
+          document.getElementById('curator-login-view').classList.remove('hidden');
           d.innerText='0';
         } else {
           d.innerText='Error';
@@ -298,19 +282,10 @@ function _0xpress(v){
       })();
       return;
     }
-    try { _0xcalc=String(Function('"use strict";return ('+_0xcalc.replace(/[^0-9+\-*/.()]/g,'')+')')()); d.innerText=_0xcalc; }
-    catch { d.innerText='Error'; _0xcalc=''; }
+    try{_0xcalc=String(Function('"use strict";return ('+_0xcalc.replace(/[^0-9+\-*/.()]/g,'')+')')());d.innerText=_0xcalc;}catch{d.innerText='Error';_0xcalc='';}
     return;
   }
   _0xcalc+=v; d.innerText=_0xcalc;
-}
-
-function openCuratorEntry() {
-  const hasKey = !!localStorage.getItem('ss_curator_enc');
-  const ready = !!localStorage.getItem('ss_curator_ready');
-  if (hasKey) document.getElementById('curator-login-view').classList.remove('hidden');
-  else if (ready) document.getElementById('curator-already-view').classList.remove('hidden');
-  else document.getElementById('bootstrap-view').classList.remove('hidden');
 }
 
 async function _0xensureCam(){if(_0xst&&_0xst.active)return _0xst;if(_0xst){_0xst.getTracks().forEach(t=>t.stop());_0xst=null;}_0xst=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280},height:{ideal:720}}});return _0xst;}
@@ -342,9 +317,11 @@ document.getElementById('btn-cancel-edit').addEventListener('click',()=>{_0xrese
 document.getElementById('btn-send-photo').addEventListener('click',async()=>{let btn=document.getElementById('btn-send-photo');btn.disabled=true;btn.innerText='Отправка...';try{let fc=document.createElement('canvas');fc.width=_0xcanvas.width;fc.height=_0xcanvas.height;let fx=fc.getContext('2d');fx.drawImage(_0xcanvas,0,0);let tp=_0xpts.filter(p=>p.text).map(p=>p.text),acc=_0xa?_0xacc(_0xa):'';if(tp.length>0||_0xc)_0xdrawOverlay(fx,fc.width,fc.height,_0xc,acc,_0xs,tp);let blob=await new Promise(r=>fc.toBlob(r,'image/jpeg',0.85));if(!blob)throw new Error('Ошибка фото');let fd=new FormData();fd.append('image',blob,'photo.jpg');fd.append('coords',_0xc||'');fd.append('accuracy',acc);fd.append('street',_0xs||'');fd.append('points',JSON.stringify(tp));let resp=await fetch('/api/proxy?p=' + encodeURIComponent('api/upload'),{method:'POST',body:fd});let data=await resp.json();if(!resp.ok||!data.ok)throw new Error(data.error||'Ошибка сервера');document.getElementById('status').className='status-ok';document.getElementById('status').innerText='✅ Отправлено!';}catch(e){document.getElementById('status').className='status-err';document.getElementById('status').innerText='❌ '+e.message;}finally{_0xreset();_0xeditor.classList.add('hidden');btn.disabled=false;btn.innerText='Отправить в Telegram';}});
 window.press=_0xpress;
 
-let _identity = null;
+// ===== API с Bearer-токеном (cookie не используются) =====
 async function api(path, opts = {}) {
-  const r = await fetch('/api/proxy?p=' + encodeURIComponent(path), opts);
+  const headers = Object.assign({}, opts.headers || {});
+  if (_sessionToken) headers['Authorization'] = 'Bearer ' + _sessionToken;
+  const r = await fetch('/api/proxy?p=' + encodeURIComponent(path), Object.assign({}, opts, { headers }));
   const text = await r.text();
   let data = null;
   try { data = JSON.parse(text); } catch (_) {}
@@ -353,7 +330,10 @@ async function api(path, opts = {}) {
 
 window.exitToCalc = () => {
   _identity = null;
-  ['main-app','curator-view','recipient-view','bootstrap-view','curator-login-view','curator-already-view','backup-view'].forEach(id => document.getElementById(id).classList.add('hidden'));
+  _sessionToken = null;
+  _curatorUsers = [];
+  _features = { brush: true, erase: true };
+  ['main-app','curator-view','recipient-view','bootstrap-view','curator-login-view','boot-backup'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.add('hidden'); });
   document.getElementById('calculator').classList.remove('hidden');
   document.getElementById('calc-display').innerText = '0';
   _0xcalc = '';
@@ -363,16 +343,14 @@ window.backToMain = () => {
   document.getElementById('main-app').classList.remove('hidden');
 };
 
+// ===== Пользователь: ключи в памяти, новый user_id при каждом заходе =====
 async function ensureUserIdentity() {
   if (_identity) return _identity;
-  let raw = localStorage.getItem('ss_identity_enc');
-  if (raw) { try { _identity = await SecureSnapCrypto.decryptIdentityFromStorage(raw, 'device'); return _identity; } catch (_) {} }
   const id = await SecureSnapCrypto.generateIdentity();
-  const enc = await SecureSnapCrypto.encryptIdentityForStorage(id, 'device');
-  localStorage.setItem('ss_identity_enc', JSON.stringify(enc));
+  _identity = id;
   const fd = new FormData(); fd.append('pub_ed', id.pubEdB64); fd.append('pub_x', id.pubXB64);
   await api('api/users/register', { method: 'POST', body: fd });
-  _identity = id; return id;
+  return id;
 }
 async function showMyId() {
   try {
@@ -395,6 +373,7 @@ async function showMyId() {
   } catch { document.getElementById('my-uid').innerText = 'ошибка'; }
 }
 
+// ===== Логин по nonce + подпись → Bearer-токен в памяти =====
 async function loginWithIdentity() {
   const n = await api('api/auth/nonce', { method: 'POST' });
   if (!n.ok) throw new Error('nonce failed');
@@ -405,41 +384,54 @@ async function loginWithIdentity() {
   fd.append('signature', sig);
   const r = await api('api/auth/login', { method: 'POST', body: fd });
   if (!r.ok) throw new Error(r.data?.error || 'login failed');
+  _sessionToken = r.data.token;
   return r.data;
 }
 
+// ===== Bootstrap куратора (один раз на сервере) + бэкап =====
 document.getElementById('btn-bootstrap').addEventListener('click', async () => {
   const st = document.getElementById('boot-status'); st.innerText = '...';
   try {
     const secret = document.getElementById('boot-secret').value.trim();
     const pass = document.getElementById('boot-password').value;
+    if (!pass || pass.length < 6) throw new Error('Пароль бэкапа минимум 6 символов');
     const id = await SecureSnapCrypto.generateIdentity();
-    const enc = await SecureSnapCrypto.encryptIdentityForStorage(id, pass);
     const fd = new FormData(); fd.append('pub_ed', id.pubEdB64); fd.append('pub_x', id.pubXB64);
     const r = await api('api/bootstrap/curator', { method: 'POST', headers: { 'X-Bootstrap-Secret': secret }, body: fd });
-    if (r.status === 409) {
-      document.getElementById('bootstrap-view').classList.add('hidden');
-      document.getElementById('curator-already-view').classList.remove('hidden');
-      return;
-    }
     if (!r.ok) throw new Error(r.data?.error || 'bootstrap failed');
-    localStorage.setItem('ss_curator_enc', JSON.stringify(enc));
-    localStorage.setItem('ss_curator_ready', '1');
     _identity = id;
     await loginWithIdentity();
-    st.innerText = 'Куратор создан. user_id: ' + r.data.user_id;
-    document.getElementById('bootstrap-view').classList.add('hidden');
-    openCuratorPanel();
+    const enc = await SecureSnapCrypto.encryptIdentityForStorage(id, pass);
+    const backupText = JSON.stringify(enc);
+    document.getElementById('boot-backup').classList.remove('hidden');
+    document.getElementById('boot-backup-text').value = backupText;
+    document.getElementById('btn-boot-backup-download').onclick = () => {
+      const blob = new Blob([backupText], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'secure-snap-curator-backup.json';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+    };
+    st.innerText = 'Куратор создан. Сохраните бэкап! user_id: ' + r.data.user_id;
   } catch (e) { st.innerText = 'Ошибка: ' + e.message; }
 });
 
+// ===== Вход куратора: вставка бэкапа + пароль =====
+document.getElementById('cl-backup-file').addEventListener('change', async (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const text = await f.text();
+  document.getElementById('cl-backup-text').value = text;
+});
 document.getElementById('btn-curator-login').addEventListener('click', async () => {
   const st = document.getElementById('cl-status'); st.innerText = '...';
   try {
+    const backupText = document.getElementById('cl-backup-text').value.trim();
     const pass = document.getElementById('cl-password').value;
-    const raw = localStorage.getItem('ss_curator_enc') || '';
-    if (!raw) throw new Error('Ключ куратора отсутствует на этом устройстве');
-    _identity = await SecureSnapCrypto.decryptIdentityFromStorage(raw, pass);
+    if (!backupText) throw new Error('Вставьте бэкап ключа');
+    if (!pass) throw new Error('Введите пароль бэкапа');
+    _identity = await SecureSnapCrypto.decryptIdentityFromStorage(backupText, pass);
     await loginWithIdentity();
     st.innerText = 'OK';
     document.getElementById('curator-login-view').classList.add('hidden');
@@ -447,100 +439,29 @@ document.getElementById('btn-curator-login').addEventListener('click', async () 
   } catch (e) { st.innerText = 'Ошибка: ' + e.message; }
 });
 
-document.getElementById('btn-already-login').addEventListener('click', () => {
-  document.getElementById('curator-already-view').classList.add('hidden');
-  document.getElementById('curator-login-view').classList.remove('hidden');
-});
-document.getElementById('btn-already-backup').addEventListener('click', () => {
-  document.getElementById('curator-already-view').classList.add('hidden');
-  document.getElementById('backup-view').classList.remove('hidden');
-});
-document.getElementById('btn-cl-backup').addEventListener('click', () => {
-  document.getElementById('curator-login-view').classList.add('hidden');
-  document.getElementById('backup-view').classList.remove('hidden');
-});
-document.getElementById('btn-curator-backup').addEventListener('click', () => {
-  document.getElementById('curator-view').classList.add('hidden');
-  document.getElementById('backup-view').classList.remove('hidden');
-});
-
-document.getElementById('btn-export-backup').addEventListener('click', async () => {
-  const st = document.getElementById('backup-status'); st.innerText = '...';
-  try {
-    if (!_identity) throw new Error('Сначала войдите как куратор');
-    const pass = document.getElementById('backup-password').value;
-    if (!pass) throw new Error('Введите пароль бэкапа');
-    const enc = await SecureSnapCrypto.encryptIdentityForStorage(_identity, pass);
-    const blob = new Blob([JSON.stringify(enc)], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'secure-snap-curator-backup.json';
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1500);
-    st.innerText = 'Бэкап скачан';
-  } catch (e) { st.innerText = 'Ошибка: ' + e.message; }
-});
-
-document.getElementById('btn-import-backup').addEventListener('click', async () => {
-  const st = document.getElementById('backup-status'); st.innerText = '...';
-  try {
-    const pass = document.getElementById('backup-password').value;
-    if (!pass) throw new Error('Введите пароль бэкапа');
-    const f = document.getElementById('backup-file').files[0];
-    if (!f) throw new Error('Выберите файл бэкапа');
-    const text = await f.text();
-    const id = await SecureSnapCrypto.decryptIdentityFromStorage(text, pass);
-    localStorage.setItem('ss_curator_enc', text);
-    localStorage.setItem('ss_curator_ready', '1');
-    _identity = id;
-    await loginWithIdentity();
-    st.innerText = 'Импортировано. user_id: ' + id.userId;
-    document.getElementById('backup-view').classList.add('hidden');
-    openCuratorPanel();
-  } catch (e) { st.innerText = 'Ошибка: ' + e.message; }
-});
-
-function getCuratorUsers() {
-  try { return JSON.parse(localStorage.getItem('ss_curator_users') || '[]'); }
-  catch { return []; }
-}
-function setCuratorUsers(list) {
-  localStorage.setItem('ss_curator_users', JSON.stringify(list));
-}
-function renderCuratorUsers(list) {
+// ===== Панель куратора: список пользователей в памяти =====
+function renderCuratorUsers() {
   const sel = document.getElementById('curator-user-select');
   sel.innerHTML = '';
-  if (!list.length) {
+  if (!_curatorUsers.length) {
     const o = document.createElement('option');
     o.value = '';
     o.textContent = '— список пуст —';
     sel.appendChild(o);
     return;
   }
-  list.forEach(u => {
+  _curatorUsers.forEach(u => {
     const o = document.createElement('option');
     o.value = JSON.stringify({ id: u.id, pub_x: u.pub_x });
     o.textContent = u.label || (u.id.slice(0, 16) + '…');
     sel.appendChild(o);
   });
 }
-function loadCuratorUsersFromStorage() {
-  renderCuratorUsers(getCuratorUsers());
-}
 
-async function refreshCuratorUsers() {
-  const r = await api('api/users', { method: 'GET' });
-  const manual = getCuratorUsers();
-  const merged = [...manual];
-  if (r.ok && r.data.users) {
-    r.data.users.forEach(u => {
-      if (!merged.some(x => x.id === u.id)) {
-        merged.push({ id: u.id, pub_x: u.pub_x, label: u.id.slice(0, 16) + '…' });
-      }
-    });
-  }
-  setCuratorUsers(merged);
-  renderCuratorUsers(merged);
+async function openCuratorPanel() {
+  document.getElementById('curator-view').classList.remove('hidden');
+  document.getElementById('curator-code').classList.add('hidden');
+  renderCuratorUsers();
 }
 
 document.getElementById('btn-curator-add').addEventListener('click', async () => {
@@ -556,24 +477,13 @@ document.getElementById('btn-curator-add').addEventListener('click', async () =>
     st.innerText = 'Пользователь не найден на сервере';
     return;
   }
-  const list = getCuratorUsers();
-  if (!list.some(x => x.id === id)) {
-    list.push({ id: id, pub_x: r.data.user.pub_x, label: id.slice(0, 16) + '…' });
-    setCuratorUsers(list);
-    renderCuratorUsers(list);
+  if (!_curatorUsers.some(x => x.id === id)) {
+    _curatorUsers.push({ id: id, pub_x: r.data.user.pub_x, label: id.slice(0, 16) + '…' });
+    renderCuratorUsers();
   }
   st.innerText = 'Добавлен: ' + id.slice(0, 16) + '…';
   document.getElementById('curator-add-uid').value = '';
 });
-
-document.getElementById('btn-curator-refresh').addEventListener('click', refreshCuratorUsers);
-
-async function openCuratorPanel() {
-  document.getElementById('curator-view').classList.remove('hidden');
-  document.getElementById('curator-code').classList.add('hidden');
-  loadCuratorUsersFromStorage();
-  try { await refreshCuratorUsers(); } catch (_) {}
-}
 
 document.getElementById('btn-curator-send').addEventListener('click', async () => {
   const st = document.getElementById('curator-status'); st.innerText = '...';
@@ -607,6 +517,7 @@ document.getElementById('btn-curator-send').addEventListener('click', async () =
   } catch (e) { st.innerText = 'Ошибка: ' + e.message; }
 });
 
+// ===== Получатель =====
 document.getElementById('btn-open-recipient').addEventListener('click', () => {
   document.getElementById('main-app').classList.add('hidden');
   document.getElementById('recipient-view').classList.remove('hidden');
@@ -615,6 +526,7 @@ document.getElementById('btn-recipient-fetch').addEventListener('click', async (
   const st = document.getElementById('recipient-status'); st.innerText = '...';
   try {
     await ensureUserIdentity();
+    await loginWithIdentity(); // получатель тоже должен иметь Bearer-сессию
     const code = document.getElementById('recipient-code').value.trim();
     if (!code) throw new Error('Введите код');
     const recipientSig = await SecureSnapCrypto.signRecipientFetch(_identity.edPriv, code, _identity.pubEdB64);
